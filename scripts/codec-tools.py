@@ -149,16 +149,17 @@ def status(location: str) -> None:
             failed += 1
             print(f"    error: {movie.error}", flush=True)
             continue
-        video = codecs_of_type(movie.streams, "video")
-        audio = codecs_of_type(movie.streams, "audio")
-        subtitle = codecs_of_type(movie.streams, "subtitle")
+        # Show every codec only once per file, sorted so that the output is deterministic.
+        video = sorted(set(codecs_of_type(movie.streams, "video")))
+        audio = sorted(set(codecs_of_type(movie.streams, "audio")))
+        subtitle = sorted(set(codecs_of_type(movie.streams, "subtitle")))
         print(f"    video: {', '.join(video) or '-'}")
         print(f"    audio: {', '.join(audio) or '-'}")
         print(f"    subtitle: {', '.join(subtitle) or '-'}", flush=True)
-        # Count every codec once per file, so the summary shows how many files use it.
-        video_counts.update(set(video))
-        audio_counts.update(set(audio))
-        subtitle_counts.update(set(subtitle))
+        # The codecs are already unique, so the summary shows how many files use each.
+        video_counts.update(video)
+        audio_counts.update(audio)
+        subtitle_counts.update(subtitle)
         extension_counts[movie.path.suffix.lower()] += 1
 
     print()
