@@ -49,7 +49,7 @@ ALLOWED_AUDIO_CODECS = {"aac", "ac3", "eac3", "mp3"}
 TARGET_EXTENSION = ".mkv"
 VIDEO_ENCODER = "libx265"
 VIDEO_PRESET = "medium"
-VIDEO_CRF = 22
+VIDEO_CRF = 20
 VIDEO_PIXEL_FORMAT = "yuv420p10le"
 # Keyframes are closed GOPs at most this far apart, so that seeking doesn't show artifacts.
 # Scene cuts can still add keyframes in between.
