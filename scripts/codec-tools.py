@@ -6,6 +6,7 @@
 #   uv run scripts/codec-tools.py delete-originals --dry <folder>
 #   uv run scripts/codec-tools.py delete-originals <folder>
 #   uv run scripts/codec-tools.py status smb://polaris/storage/media/Shorts
+#   uv run scripts/codec-tools.py clean --ignore sample1 --ignore sample2 <folder>
 # URLs like smb:// are accessed through the local gvfs mount, which is created if necessary.
 
 import signal
@@ -130,11 +131,20 @@ class CleanError(Exception):
     pass
 
 
+IgnoreOption = Annotated[
+    list[str] | None,
+    typer.Option(
+        "--ignore",
+        help="Skip files whose name contains this text, ignoring case. Can be repeated.",
+    ),
+]
+
+
 app = typer.Typer(no_args_is_help=True)
 
 
 @app.command()
-def status(location: str) -> None:
+def status(location: str, ignore: IgnoreOption = None) -> None:
     """Print the video, audio and subtitle codecs of every movie file in the folder or URL."""
     video_counts: Counter[str] = Counter()
     audio_counts: Counter[str] = Counter()
@@ -142,7 +152,7 @@ def status(location: str) -> None:
     extension_counts: Counter[str] = Counter()
     total = 0
     failed = 0
-    for movie in scan(local_path(location)):
+    for movie in scan(local_path(location), ignore):
         total += 1
         print(f"{movie.progress} {movie.name}")
         if movie.streams is None:
@@ -175,6 +185,7 @@ def status(location: str) -> None:
 def clean(
     location: str,
     dry: Annotated[bool, typer.Option(help="Only show what would be done.")] = False,
+    ignore: IgnoreOption = None,
 ) -> None:
     """Re-encode files that break the codec rules. The originals are kept as backups."""
     folder = local_path(location)
@@ -184,7 +195,7 @@ def clean(
     cleaned = 0
     size_before = 0
     size_after = 0
-    for movie in scan(folder):
+    for movie in scan(folder, ignore):
         total += 1
         if movie.streams is None:
             failed += 1
@@ -284,9 +295,17 @@ def find_files(folder: Path, matches: Callable[[Path], bool], description: str) 
     return sorted(found)
 
 
-def scan(folder: Path) -> Iterator[MovieFile]:
+def scan(folder: Path, ignore: list[str] | None) -> Iterator[MovieFile]:
     print(f"Searching for movie files in {folder}...", flush=True)
-    paths = find_files(folder, lambda path: path.suffix.lower() in MOVIE_EXTENSIONS, "movie files")
+    ignore_lower = [text.lower() for text in ignore or []]
+
+    def matches(path: Path) -> bool:
+        name = path.name.lower()
+        if any(text in name for text in ignore_lower):
+            return False
+        return path.suffix.lower() in MOVIE_EXTENSIONS
+
+    paths = find_files(folder, matches, "movie files")
 
     width = len(str(len(paths)))
     for index, path in enumerate(paths, start=1):
