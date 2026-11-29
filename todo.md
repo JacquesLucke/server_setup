@@ -1,6 +1,5 @@
 * Backup: zigbee2mqtt, Seerr
 * Prune backup workflow
-* Bring back snapraid deletion and missing disk protection.
 * Vaultwarden
 * Forgejo
 * Cockpit: don't allow password logins over plain HTTP from the LAN (AllowUnencrypted)

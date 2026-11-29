@@ -1,8 +1,0 @@
-#!/bin/bash
-# Syncs the parity and checks part of the data for silent corruption.
-set -euo pipefail
-
-snapraid sync
-# Check the 5% of the data that wasn't checked for the longest time, if it
-# wasn't checked in the last 10 days.
-snapraid scrub -p 5 -o 10

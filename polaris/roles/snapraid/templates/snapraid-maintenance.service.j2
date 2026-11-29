@@ -6,6 +6,6 @@ OnFailure=notify-failure@%n.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/snapraid-maintenance
+ExecStart=/usr/local/bin/snapraid-maintenance {{ snapraid_data_disks | map(attribute='mount') | join(' ') }}
 Nice=19
 IOSchedulingClass=idle
