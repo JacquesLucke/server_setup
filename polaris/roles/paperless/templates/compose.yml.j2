@@ -9,6 +9,7 @@ services:
       - /mnt/storage/paperless/media:/usr/src/paperless/media
       - /mnt/storage/paperless/export:/usr/src/paperless/export
       - /mnt/storage/paperless/consume:/usr/src/paperless/consume
+      - /mnt/storage/app_backup/paperless:/usr/src/paperless/backup
     environment:
       # The container starts as root and drops to this user.
       USERMAP_UID: "{{ ansible_facts.getent_passwd.jacques[1] }}"

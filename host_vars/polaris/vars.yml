@@ -76,6 +76,7 @@ landing_services:
   - { name: Cockpit, port: "{{ cockpit_port }}", check_path: ping }
 
 ente_backup_time: 03:03:00
+paperless_backup_time: 03:15:00
 jellyfin_backup_time: 03:30:00
 snapraid_sync_time: 03:40:00
 backup_time: 04:30:00
@@ -86,6 +87,7 @@ backup_archives:
   - { name: audiobookshelf, pattern: /mnt/storage/app_backup/audiobookshelf/*.audiobookshelf }
   - { name: homeassistant, pattern: /mnt/storage/app_backup/homeassistant/*.tar }
   - { name: jellyfin, pattern: /mnt/storage/app_backup/jellyfin/jellyfin-backup-*.zip }
+  - { name: paperless, pattern: /mnt/storage/app_backup/paperless/paperless-backup-*.zip }
 
 # Directory on the internal SSD that contains the extracted backups. It's cleared on every run.
 backup_staging_dir: /var/lib/backup-staging

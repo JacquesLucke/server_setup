@@ -1,4 +1,4 @@
-* Backup: paperless, zigbee2mqtt, Seerr
+* Backup: zigbee2mqtt, Seerr
 * Prune backup workflow
 * Bring back snapraid deletion and missing disk protection.
 * Vaultwarden

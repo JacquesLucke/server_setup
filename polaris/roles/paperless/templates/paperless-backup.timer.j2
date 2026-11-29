@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the paperless documents every night
+
+[Timer]
+OnCalendar=*-*-* {{ paperless_backup_time }}
+
+[Install]
+WantedBy=timers.target

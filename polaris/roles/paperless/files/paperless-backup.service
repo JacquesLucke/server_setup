@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the paperless documents to the storage pool
+RequiresMountsFor=/mnt/storage/app_backup/paperless
+OnFailure=notify-failure@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/paperless-backup

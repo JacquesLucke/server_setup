@@ -1,0 +1,14 @@
+#!/bin/bash
+# Exports all paperless documents and metadata into a zip and removes old exports.
+set -euo pipefail
+
+backup_dir=/mnt/storage/app_backup/paperless
+# Each export contains all documents, so only few are kept.
+keep=2
+
+# The backup directory is mounted to /usr/src/paperless/backup. Thumbnails can be regenerated.
+docker exec paperless document_exporter /usr/src/paperless/backup \
+    --zip --zip-name "paperless-backup-$(date +%F)" --no-thumbnail --no-progress-bar
+
+# The file names contain the date, so the oldest backups come first.
+ls "$backup_dir"/paperless-backup-*.zip | head --lines -"$keep" | xargs --no-run-if-empty rm --
