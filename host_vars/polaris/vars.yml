@@ -72,8 +72,9 @@ landing_services:
   - { name: LedFx, port: "{{ ledfx_port }}" }
   - { name: Beszel, port: "{{ beszel_port }}" }
   - { name: Control Panel, port: "{{ control_panel_port }}" }
-  # Cockpit's pages can't be fetched from other origins, but its ping endpoint can.
-  - { name: Cockpit, port: "{{ cockpit_port }}", check_path: ping }
+  # Cockpit's pages can't be fetched from other origins, but its ping endpoint can. The check only
+  # succeeds once the self-signed certificate has been accepted in the browser.
+  - { name: Cockpit, port: "{{ cockpit_port }}", check_path: ping, scheme: https }
 
 ente_backup_time: 03:03:00
 paperless_backup_time: 03:15:00

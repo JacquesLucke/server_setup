@@ -18,6 +18,7 @@
       {% for service in landing_services %}
         <li><a data-port="{{ service.port }}"
                data-check-path="{{ service.check_path | default('') }}"
+               data-scheme="{{ service.scheme | default('http') }}"
                href="#">{{ service.name }}</a></li>
       {% endfor %}
     </ul>
@@ -27,7 +28,7 @@
       // Set the links based on the URL that was used to load this page. This is necessary
       // because the site is reachable via IP and various tailscale names.
       for (const a of document.querySelectorAll("a[data-port]")) {
-        a.href = `http://${location.hostname}:${a.dataset.port}/`;
+        a.href = `${a.dataset.scheme}://${location.hostname}:${a.dataset.port}/`;
       }
       document.getElementById("iperf3-command").textContent =
         `iperf3 -c ${location.hostname} -p {{ iperf3_port }}`;
