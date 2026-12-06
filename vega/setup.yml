@@ -1,0 +1,30 @@
+- name: Set up vega
+  hosts: vega
+  become: true
+  pre_tasks:
+    - name: Validate vault data against vault_schema
+      ansible.utils.validate:
+        data: "{{ lookup('ansible.builtin.unvault', inventory_dir ~ '/host_vars/' ~ inventory_hostname ~ '/vault.yml') | from_yaml }}"
+        criteria: "{{ vault_schema }}"
+        engine: ansible.utils.jsonschema
+    - name: Validate shared vault data against shared_vault_schema
+      ansible.utils.validate:
+        data: "{{ lookup('ansible.builtin.unvault', inventory_dir ~ '/group_vars/all/vault.yml') | from_yaml }}"
+        criteria: "{{ shared_vault_schema }}"
+        engine: ansible.utils.jsonschema
+    - name: Check the Python scripts and Ansible files
+      ansible.builtin.command:
+        cmd: "uv run {{ item }}"
+        chdir: "{{ inventory_dir }}"
+      loop:
+        - pyright
+        - ruff check
+        - ansible-lint
+      delegate_to: localhost
+      become: false
+      changed_when: false
+  roles:
+    - updates
+    - tools
+    - ssh
+    - docker

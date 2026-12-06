@@ -12,10 +12,12 @@ Connection info is in [inventory.ini](inventory.ini).
 # Updates can be deployed to each machine separately.
 uv run ansible-playbook polaris/setup.yml --ask-vault-pass
 uv run ansible-playbook sirius/setup.yml --ask-vault-pass
+uv run ansible-playbook vega/setup.yml --ask-vault-pass
 
 # Edit vault commands.
 uv run ansible-vault edit host_vars/polaris/vault.yml
 uv run ansible-vault edit host_vars/sirius/vault.yml
+uv run ansible-vault edit host_vars/vega/vault.yml
 uv run ansible-vault edit group_vars/all/vault.yml
 ```
 
@@ -40,6 +42,13 @@ uv run ansible-lint
 * System: Raspberry Pi 5 with Raspberry Pi OS
 * Variables: [vars.yml](host_vars/sirius/vars.yml)
 * Vault: [vault.yml](host_vars/sirius/vault.yml) and [vault_schema.yml](host_vars/sirius/vault_schema.yml)
+
+## Vega
+
+* System: Rented Hetzner server with Ubuntu Server 26.04
+* No tailscale, so it is reached over its public IP address.
+* Variables: [vars.yml](host_vars/vega/vars.yml)
+* Vault: [vault.yml](host_vars/vega/vault.yml) and [vault_schema.yml](host_vars/vega/vault_schema.yml)
 
 ## Initial Setup
 
@@ -109,3 +118,16 @@ journalctl -fu snapraid-maintenance.service
     [ -f /var/run/reboot-required ] && sudo reboot
     ```
 2. Update container images.
+
+## SSH Setup
+
+These are the steps to prepare a new (rented) server that does not have a user and ssh yet. On Hetzner this has to be done over the web console after logging in with the root password. Remaining configuration including ssh hardening etc should be done via ansible.
+
+```sh
+# Create a new non-root user. This also asks for a password.
+adduser jacques
+# Add the new user to the sudo group so that it can use sudo.
+usermod -aG sudo jacques
+# Import public ssh keys from GitHub. That seems to be the simplest approach currently.
+sudo -iu jacques ssh-import-id gh:JacquesLucke
+```
