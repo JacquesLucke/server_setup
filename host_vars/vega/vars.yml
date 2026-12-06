@@ -1,1 +1,4 @@
 ansible_become_password: "{{ vault_become_password }}"
+
+# The Beszel hub on polaris connects to the agent on this port.
+beszel_agent_port: 45876

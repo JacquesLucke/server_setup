@@ -1,0 +1,19 @@
+services:
+  beszel-agent:
+    container_name: beszel-agent
+    image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
+    # Host network so it sees the server's real network traffic.
+    network_mode: host
+    # Docker's AppArmor profile doesn't allow talking to systemd over D-Bus.
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      LISTEN: "{{ beszel_agent_port }}"
+      # Only the hub with the matching private key can connect.
+      KEY: "{{ vault_beszel_agent_key }}"
+    volumes:
+      - /srv/beszel/agent:/var/lib/beszel-agent
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Lets the agent read the state of the systemd services.
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket:ro
+    restart: unless-stopped
