@@ -5,10 +5,16 @@ vault_schema:
   additionalProperties: false
   required:
     - vault_become_password
+    - vault_hcloud_token
   properties:
     vault_become_password:
       type: string
       description: The sudo password of the user on the server.
+    vault_hcloud_token:
+      type: string
+      description: >
+        Hetzner Cloud API token with read & write access, used to manage the firewall. Create it in
+        the Hetzner Cloud console under Security > API Tokens.
     vault_beszel_agent_key:
       type: string
       description: >

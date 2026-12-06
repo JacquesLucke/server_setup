@@ -24,6 +24,7 @@
       become: false
       changed_when: false
   roles:
+    - firewall
     - updates
     - tools
     - ssh

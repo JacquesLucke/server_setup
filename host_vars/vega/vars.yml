@@ -1,4 +1,7 @@
 ansible_become_password: "{{ vault_become_password }}"
 
+# Name of the server in the Hetzner Cloud console.
+hcloud_server_name: vega
+
 # The Beszel hub on polaris connects to the agent on this port.
 beszel_agent_port: 45876

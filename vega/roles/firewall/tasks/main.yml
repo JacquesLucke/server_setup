@@ -1,0 +1,33 @@
+- name: Create Hetzner Cloud Firewall
+  hetzner.hcloud.firewall:
+    api_token: "{{ vault_hcloud_token }}"
+    name: "{{ inventory_hostname }}"
+    # Everything else is blocked. Outgoing traffic is allowed because there are no outgoing rules.
+    rules:
+      - description: SSH
+        direction: in
+        protocol: tcp
+        port: "22"
+        source_ips: ["0.0.0.0/0", "::/0"]
+      - description: Ping
+        direction: in
+        protocol: icmp
+        source_ips: ["0.0.0.0/0", "::/0"]
+      - description: Beszel agent
+        direction: in
+        protocol: tcp
+        port: "{{ beszel_agent_port }}"
+        source_ips: ["0.0.0.0/0", "::/0"]
+    state: present
+  delegate_to: localhost
+  become: false
+
+- name: Apply Hetzner Cloud Firewall to the server
+  hetzner.hcloud.firewall_resource:
+    api_token: "{{ vault_hcloud_token }}"
+    firewall: "{{ inventory_hostname }}"
+    servers:
+      - "{{ hcloud_server_name }}"
+    state: present
+  delegate_to: localhost
+  become: false

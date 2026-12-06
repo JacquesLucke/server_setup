@@ -45,7 +45,7 @@ uv run ansible-lint
 
 ## Vega
 
-* System: Rented Hetzner server with Ubuntu Server 26.04
+* System: Hetzner Cloud with Ubuntu Server 26.04
 * No tailscale, so it is reached over its public IP address.
 * Variables: [vars.yml](host_vars/vega/vars.yml)
 * Vault: [vault.yml](host_vars/vega/vault.yml) and [vault_schema.yml](host_vars/vega/vault_schema.yml)
