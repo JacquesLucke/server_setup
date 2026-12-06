@@ -1,0 +1,21 @@
+- name: Create polli.live directory
+  ansible.builtin.file:
+    path: /srv/polli-live
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Copy polli.live compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: /srv/polli-live/compose.yml
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Start polli.live
+  community.docker.docker_compose_v2:
+    project_src: /srv/polli-live
+    state: present
+    remove_orphans: true

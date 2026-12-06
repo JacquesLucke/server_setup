@@ -1,3 +1,7 @@
 {{ plausible_domain }} {
 	reverse_proxy localhost:{{ plausible_port }}
 }
+
+{{ polli_live_domain }} {
+	reverse_proxy localhost:{{ polli_live_port }}
+}

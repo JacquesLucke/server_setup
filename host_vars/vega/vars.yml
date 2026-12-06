@@ -9,3 +9,7 @@ beszel_agent_port: 45876
 plausible_domain: plausible.jlucke.com
 # Only listens on localhost, caddy makes it public.
 plausible_port: 8000
+
+polli_live_domain: polli.live
+# Only listens on localhost, caddy makes it public.
+polli_live_port: 8001

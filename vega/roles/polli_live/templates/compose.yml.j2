@@ -1,0 +1,11 @@
+services:
+  polli-live:
+    image: ghcr.io/jacqueslucke/polli.live:sha-059129e@sha256:4ab11a9e36dd10a01dc24c5879f777b33303d91af9fce0c50f98c4437befd25c
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:{{ polli_live_port }}:9000"
+    restart: unless-stopped
