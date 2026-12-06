@@ -1,0 +1,54 @@
+# Vega is tagged so that it doesn't get the permissions of the user. The Tailscale access
+# policy must not allow tag:vega to connect to anything. Then the home network stays safe
+# even if vega is compromised.
+- name: Add Tailscale signing key
+  ansible.builtin.get_url:
+    url: "https://pkgs.tailscale.com/stable/ubuntu/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
+    dest: "{{ tailscale_keyring }}"
+    mode: "0644"
+
+- name: Add Tailscale repository
+  ansible.builtin.copy:
+    content: |
+      deb [signed-by={{ tailscale_keyring }}] https://pkgs.tailscale.com/stable/ubuntu {{ ansible_facts['distribution_release'] }} main
+    dest: /etc/apt/sources.list.d/tailscale.list
+    mode: "0644"
+
+- name: Install Tailscale
+  ansible.builtin.apt:
+    name: tailscale
+    state: present
+    update_cache: true
+
+- name: Start Tailscale and enable it on boot
+  ansible.builtin.service:
+    name: tailscaled
+    state: started
+    enabled: true
+
+- name: Check Tailscale login state
+  ansible.builtin.command: tailscale status --json
+  register: tailscale_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Remind to log in to Tailscale
+  ansible.builtin.debug:
+    msg: "Tailscale is not logged in. Run `sudo tailscale up --advertise-tags=tag:vega` on the server."
+  when: >-
+    tailscale_status.rc != 0
+    or (tailscale_status.stdout | from_json).BackendState != "Running"
+
+- name: Check that the server is tagged
+  ansible.builtin.assert:
+    that: "'tag:vega' in ((tailscale_status.stdout | from_json).Self.Tags | default([]))"
+    fail_msg: >-
+      Tailscale is logged in without tag:vega, so it has the permissions of the user. Run
+      `sudo tailscale up --force-reauth --advertise-tags=tag:vega` on the server.
+  when: tailscale_status.rc == 0 and (tailscale_status.stdout | from_json).BackendState == "Running"
+
+- name: Remember the Tailscale IP address
+  ansible.builtin.set_fact:
+    tailscale_ipv4: "{{ (tailscale_status.stdout | from_json).Self.TailscaleIPs | select('search', '^100\\.') | first }}"
+  when: tailscale_status.rc == 0 and (tailscale_status.stdout | from_json).BackendState == "Running"

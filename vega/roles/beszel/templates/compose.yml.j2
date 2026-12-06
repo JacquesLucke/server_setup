@@ -8,7 +8,8 @@ services:
     security_opt:
       - apparmor:unconfined
     environment:
-      LISTEN: "{{ beszel_agent_port }}"
+      # Only reachable over Tailscale.
+      LISTEN: "{{ tailscale_ipv4 }}:{{ beszel_agent_port }}"
       # Only the hub with the matching private key can connect.
       KEY: "{{ vault_beszel_agent_key }}"
     volumes:

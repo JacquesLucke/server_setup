@@ -46,7 +46,7 @@ uv run ansible-lint
 ## Vega
 
 * System: Hetzner Cloud with Ubuntu Server 26.04
-* No tailscale, so it is reached over its public IP address.
+* Reached over its public IP address. It is in the tailnet with `tag:vega`, but only so that the Beszel hub can reach it.
 * Variables: [vars.yml](host_vars/vega/vars.yml)
 * Vault: [vault.yml](host_vars/vega/vault.yml) and [vault_schema.yml](host_vars/vega/vault_schema.yml)
 
@@ -60,7 +60,10 @@ Run the following command on the server which triggers a tailscale login.
 This is necessary before being able to connect to the server with tailscale.
 
 ```sh
+# Log-in for polaris and sirius.
 sudo tailscale up
+# Log-in for vega.
+sudo tailscale up --advertise-tags=tag:vega
 ```
 
 ### Ente

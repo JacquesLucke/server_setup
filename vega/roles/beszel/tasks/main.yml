@@ -6,8 +6,9 @@
       store its key in the vault.
   when: vault_beszel_agent_key is not defined
 
+# The hub connects over Tailscale.
 - name: Set up the Beszel agent
-  when: vault_beszel_agent_key is defined
+  when: vault_beszel_agent_key is defined and tailscale_ipv4 is defined
   block:
     - name: Create beszel agent directories
       ansible.builtin.file:

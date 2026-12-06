@@ -29,6 +29,7 @@
     - tools
     - ssh
     - docker
+    - tailscale
     - beszel
     - caddy
     - plausible

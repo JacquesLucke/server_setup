@@ -2,7 +2,7 @@
   hetzner.hcloud.firewall:
     api_token: "{{ vault_hcloud_token }}"
     name: "{{ inventory_hostname }}"
-    # Everything else is blocked. Outgoing traffic is allowed because there are no outgoing rules.
+    # Everything else incoming is blocked. Outgoing is allowed.
     rules:
       - description: SSH
         direction: in
@@ -27,11 +27,6 @@
         direction: in
         protocol: udp
         port: "443"
-        source_ips: ["0.0.0.0/0", "::/0"]
-      - description: Beszel agent
-        direction: in
-        protocol: tcp
-        port: "{{ beszel_agent_port }}"
         source_ips: ["0.0.0.0/0", "::/0"]
     state: present
   delegate_to: localhost
