@@ -1,0 +1,2 @@
+# Set with `-e firewall_public_ssh=true` for the initial setup, when tailscale is not running yet.
+firewall_public_ssh: false

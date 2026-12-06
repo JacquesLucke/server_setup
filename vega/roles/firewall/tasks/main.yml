@@ -3,12 +3,10 @@
     api_token: "{{ vault_hcloud_token }}"
     name: "{{ inventory_hostname }}"
     # Everything else incoming is blocked. Outgoing is allowed.
-    rules:
-      - description: SSH
-        direction: in
-        protocol: tcp
-        port: "22"
-        source_ips: ["0.0.0.0/0", "::/0"]
+    rules: "{{ firewall_rules + (firewall_ssh_rules if firewall_public_ssh | bool else []) }}"
+    state: present
+  vars:
+    firewall_rules:
       - description: Ping
         direction: in
         protocol: icmp
@@ -28,7 +26,13 @@
         protocol: udp
         port: "443"
         source_ips: ["0.0.0.0/0", "::/0"]
-    state: present
+    # SSH is only reachable over tailscale, except during the initial setup.
+    firewall_ssh_rules:
+      - description: SSH
+        direction: in
+        protocol: tcp
+        port: "22"
+        source_ips: ["0.0.0.0/0", "::/0"]
   delegate_to: localhost
   become: false
 

@@ -46,13 +46,21 @@ uv run ansible-lint
 ## Vega
 
 * System: Hetzner Cloud with Ubuntu Server 26.04
-* Reached over its public IP address. It is in the tailnet with `tag:vega`, but only so that the Beszel hub can reach it.
+* SSH only works over tailscale. If tailscale breaks, use the console in the Hetzner Cloud web UI.
 * Variables: [vars.yml](host_vars/vega/vars.yml)
 * Vault: [vault.yml](host_vars/vega/vault.yml) and [vault_schema.yml](host_vars/vega/vault_schema.yml)
 
 ## Initial Setup
 
 Besides running the playbook, some services require additional manual setup.
+
+### Vega
+
+Tailscale is not running on a new server yet, so the first run connects over the public IP and keeps SSH open.
+
+```sh
+uv run ansible-playbook vega/setup.yml --ask-vault-pass -e ansible_host=<ip> -e firewall_public_ssh=true
+```
 
 ### Tailscale
 
