@@ -6,6 +6,7 @@ vault_schema:
   required:
     - vault_become_password
     - vault_hcloud_token
+    - vault_plausible_secret_key_base
   properties:
     vault_become_password:
       type: string
@@ -20,3 +21,8 @@ vault_schema:
       description: >
         Public key of the Beszel hub, which it uses to connect to the agent. Get it by adding the
         system in the Beszel hub.
+    vault_plausible_secret_key_base:
+      type: string
+      description: >
+        Secret used by plausible to sign sessions and encrypt data like 2FA secrets. Generate it
+        with `openssl rand -base64 48`.

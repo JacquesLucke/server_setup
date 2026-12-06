@@ -1,0 +1,59 @@
+- name: Create plausible directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - /srv/plausible
+    - /srv/plausible/clickhouse
+
+- name: Create plausible database directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    # No owner, because the database containers change it to their own user.
+    mode: "{{ item.mode }}"
+  loop:
+    # Postgres changes the mode to 0700 on every start.
+    - { path: /srv/plausible/db-data, mode: "0700" }
+    - { path: /srv/plausible/event-data, mode: "0750" }
+    - { path: /srv/plausible/event-logs, mode: "0750" }
+
+- name: Create plausible data directory
+  ansible.builtin.file:
+    path: /srv/plausible/plausible-data
+    state: directory
+    # The user of the plausible image.
+    owner: "999"
+    group: "65533"
+    mode: "0750"
+
+- name: Copy clickhouse config files
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /srv/plausible/clickhouse/{{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - logs.xml
+    - ipv4-only.xml
+    - low-resources.xml
+    - default-profile-low-resources-overrides.xml
+  register: plausible_clickhouse_config
+
+- name: Copy plausible compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: /srv/plausible/compose.yml
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Start plausible
+  community.docker.docker_compose_v2:
+    project_src: /srv/plausible
+    state: "{{ 'restarted' if plausible_clickhouse_config is changed else 'present' }}"
+    remove_orphans: true

@@ -13,6 +13,21 @@
         direction: in
         protocol: icmp
         source_ips: ["0.0.0.0/0", "::/0"]
+      - description: HTTP
+        direction: in
+        protocol: tcp
+        port: "80"
+        source_ips: ["0.0.0.0/0", "::/0"]
+      - description: HTTPS
+        direction: in
+        protocol: tcp
+        port: "443"
+        source_ips: ["0.0.0.0/0", "::/0"]
+      - description: HTTP/3
+        direction: in
+        protocol: udp
+        port: "443"
+        source_ips: ["0.0.0.0/0", "::/0"]
       - description: Beszel agent
         direction: in
         protocol: tcp

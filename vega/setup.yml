@@ -30,3 +30,5 @@
     - ssh
     - docker
     - beszel
+    - caddy
+    - plausible

@@ -5,3 +5,7 @@ hcloud_server_name: vega
 
 # The Beszel hub on polaris connects to the agent on this port.
 beszel_agent_port: 45876
+
+plausible_domain: plausible.jlucke.com
+# Only listens on localhost, caddy makes it public.
+plausible_port: 8000

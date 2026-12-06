@@ -1,0 +1,64 @@
+# Based on https://github.com/plausible/community-edition. The service names are used in the
+# default database URLs of plausible.
+services:
+  plausible_db:
+    container_name: plausible-db
+    image: postgres:16.16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    volumes:
+      - /srv/plausible/db-data:/var/lib/postgresql/data
+    environment:
+      # Not reachable from outside the compose network.
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      start_period: 1m
+    restart: unless-stopped
+
+  plausible_events_db:
+    container_name: plausible-events-db
+    image: clickhouse/clickhouse-server:24.12.6.70-alpine@sha256:cd450891db46cc6ffe313ca2b0fb7dbfb897a6873ca74a724cbe050a2cf62621
+    volumes:
+      - /srv/plausible/event-data:/var/lib/clickhouse
+      - /srv/plausible/event-logs:/var/log/clickhouse-server
+      - /srv/plausible/clickhouse/logs.xml:/etc/clickhouse-server/config.d/logs.xml:ro
+      # Docker doesn't enable IPv6 in bridge networks by default.
+      - /srv/plausible/clickhouse/ipv4-only.xml:/etc/clickhouse-server/config.d/ipv4-only.xml:ro
+      # Makes ClickHouse use less resources, which is enough for small setups.
+      - /srv/plausible/clickhouse/low-resources.xml:/etc/clickhouse-server/config.d/low-resources.xml:ro
+      - /srv/plausible/clickhouse/default-profile-low-resources-overrides.xml:/etc/clickhouse-server/users.d/default-profile-low-resources-overrides.xml:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: 1
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 -O - http://127.0.0.1:8123/ping || exit 1"]
+      start_period: 1m
+    restart: unless-stopped
+
+  plausible:
+    container_name: plausible
+    image: ghcr.io/plausible/community-edition:v3.2.2@sha256:f92a0d7f608187ae6163fb9a033281d0a0c1d4fcb895205676432eff82c9aec4
+    # Creates and migrates the databases if necessary.
+    command: sh -c "/entrypoint.sh db createdb && /entrypoint.sh db migrate && /entrypoint.sh run"
+    depends_on:
+      plausible_db:
+        condition: service_healthy
+      plausible_events_db:
+        condition: service_healthy
+    volumes:
+      - /srv/plausible/plausible-data:/var/lib/plausible
+    ulimits:
+      nofile:
+        soft: 65535
+        hard: 65535
+    environment:
+      TMPDIR: /var/lib/plausible/tmp
+      BASE_URL: "https://{{ plausible_domain }}"
+      SECRET_KEY_BASE: "{{ vault_plausible_secret_key_base }}"
+      HTTP_PORT: 8000
+    # Only reachable through caddy.
+    ports:
+      - "127.0.0.1:{{ plausible_port }}:8000"
+    restart: unless-stopped

@@ -1,0 +1,36 @@
+# Reverse proxy for all public web services. It gets the TLS certificates automatically.
+- name: Create caddy directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  loop:
+    - /srv/caddy
+    - /srv/caddy/config
+    - /srv/caddy/data
+    - /srv/caddy/state
+
+- name: Copy Caddyfile
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: /srv/caddy/config/Caddyfile
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload Caddy
+
+- name: Copy caddy compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: /srv/caddy/compose.yml
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Start caddy
+  community.docker.docker_compose_v2:
+    project_src: /srv/caddy
+    state: present
+    remove_orphans: true
