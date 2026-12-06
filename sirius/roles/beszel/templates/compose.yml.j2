@@ -1,5 +1,5 @@
 services:
-  # Collects the server's stats and sends them to the hub on polaris.
+  # Collects the server's stats. The hub on polaris connects to the agent over SSH.
   beszel-agent:
     container_name: beszel-agent
     image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
@@ -16,9 +16,9 @@ services:
     devices:
       - /dev/nvme0:/dev/nvme0
     environment:
-      HUB_URL: "{{ beszel_hub_url }}"
+      LISTEN: "{{ beszel_agent_port }}"
+      # Only the hub with the matching private key can connect.
       KEY: "{{ vault_beszel_agent_key }}"
-      TOKEN: "{{ vault_beszel_agent_token }}"
     volumes:
       - /srv/beszel/agent:/var/lib/beszel-agent
       - /var/run/docker.sock:/var/run/docker.sock:ro

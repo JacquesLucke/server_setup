@@ -73,8 +73,8 @@ sudo -u ente ente-cli-wrapper account login --account personal --app photos
 
 ### Beszel
 
-Each machine needs to connect its beszel agent to the hub. For that one has to
-create an access key and token in the beszel hub UI and store it in the vault.
+Each machine needs to connect its beszel agent to the hub. On polaris, the agent runs next to the hub and connects to it over a socket. For that one has to create an access key and token in the beszel hub UI and store it in the vault. On the other machines, the hub connects to the agent on the `beszel_agent_port`.
+
 Then run the playbook again.
 
 ### Restic

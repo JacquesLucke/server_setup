@@ -5,9 +5,6 @@ vault_schema:
   additionalProperties: false
   required:
     - vault_become_password
-  dependentRequired:
-    vault_beszel_agent_key: [vault_beszel_agent_token]
-    vault_beszel_agent_token: [vault_beszel_agent_key]
   properties:
     vault_become_password:
       type: string
@@ -15,7 +12,5 @@ vault_schema:
     vault_beszel_agent_key:
       type: string
       description: >
-        Used to connect the Beszel agent to the beszel hub. Get it by adding the system in the Beszel hub.
-    vault_beszel_agent_token:
-      type: string
-      description: Like the key, but per system.
+        Public key of the Beszel hub, which it uses to connect to the agent. Get it by adding the
+        system in the Beszel hub.

@@ -1,7 +1,7 @@
 ansible_become_password: "{{ vault_become_password }}"
 
-# The Beszel hub runs on polaris and is reached over tailscale.
-beszel_hub_url: http://polaris:8090
+# The Beszel hub on polaris connects to the agent.
+beszel_agent_port: 45876
 
 landing_port: 80
 

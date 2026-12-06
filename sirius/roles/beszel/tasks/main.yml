@@ -1,9 +1,9 @@
-# Only the agent runs here. It sends the stats to the hub on polaris.
+# Only the agent runs here. The beszel hub connects to it.
 - name: Remind to add the system to the Beszel hub
   ansible.builtin.debug:
     msg: >-
       The Beszel agent is not set up yet. Add the system in the Beszel hub and
-      store its key and token in the vault.
+      store its key in the vault.
   when: vault_beszel_agent_key is not defined
 
 - name: Set up the Beszel agent
