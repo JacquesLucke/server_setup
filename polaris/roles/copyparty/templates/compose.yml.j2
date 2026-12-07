@@ -1,7 +1,7 @@
 services:
   copyparty:
     container_name: copyparty
-    image: copyparty/ac:1.20.26@sha256:b2054d65e05daa8982ca17c26b12b74315c0ce586a03ff9018a59c80731b9e19
+    image: copyparty/ac:1.20.29@sha256:ffcff10d6af531bc237ab09a2df6e591fb46bfd580366e956f8c964f138d2a1c
     user: "{{ ansible_facts.getent_passwd.jacques[1] }}:{{ ansible_facts.getent_passwd.jacques[2] }}"
     volumes:
       - /srv/copyparty/config:/cfg:ro
