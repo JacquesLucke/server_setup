@@ -1,0 +1,47 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Docker images in compose templates. These are Jinja templates and not always valid YAML, so the docker-compose manager can't parse them.",
+      "managerFilePatterns": ["/(^|/)compose\\.yml\\.j2$/"],
+      "matchStrings": [
+        "image: (?<depName>[^\\s:@]+):(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Ente CLI release downloaded by the ente_backup role",
+      "managerFilePatterns": ["/^polaris/roles/ente_backup/vars/main\\.yml$/"],
+      "matchStrings": ["ente_backup_cli_version: \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "ente/ente",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^ente-cli-v(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchPackageNames": ["henrygd/beszel", "henrygd/beszel-agent", "henrygd/beszel-agent-intel"],
+      "groupName": "beszel"
+    },
+    {
+      "description": "Database major upgrades need a manual migration, so only create those PRs on request.",
+      "matchPackageNames": ["postgres", "clickhouse/clickhouse-server"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchManagers": ["pep621"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "python dependencies"
+    },
+    {
+      "matchDepNames": ["ente/ente"],
+      "prBodyNotes": [
+        "⚠️ Update `ente_backup_cli_sha256` in `polaris/roles/ente_backup/vars/main.yml` before merging."
+      ]
+    }
+  ]
+}

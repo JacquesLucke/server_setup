@@ -128,7 +128,7 @@ journalctl -fu snapraid-maintenance.service
     # Reboot if necessary.
     [ -f /var/run/reboot-required ] && sudo reboot
     ```
-2. Update container images.
+2. Merge the update PRs from [Renovate](renovate.json) and deploy.
 
 ## SSH Setup
 
