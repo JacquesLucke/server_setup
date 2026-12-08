@@ -14,6 +14,9 @@ uv run ansible-playbook polaris/setup.yml --ask-vault-pass
 uv run ansible-playbook sirius/setup.yml --ask-vault-pass
 uv run ansible-playbook vega/setup.yml --ask-vault-pass
 
+# Deploy all with one command.
+uv run ansible-playbook polaris/setup.yml sirius/setup.yml vega/setup.yml --ask-vault-pass
+
 # Edit vault commands.
 uv run ansible-vault edit host_vars/polaris/vault.yml
 uv run ansible-vault edit host_vars/sirius/vault.yml
