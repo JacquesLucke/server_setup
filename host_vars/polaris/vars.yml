@@ -57,6 +57,12 @@ zigbee2mqtt_adapter: /dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_a8bb11
 # Home Assistant uses the host network, so this can't be remapped.
 homeassistant_port: 8123
 
+# Device ids from Home Assistant's device registry, used in automations. They are shown in the
+# URL of a device's page in the UI.
+homeassistant_device_living_room_buttons: d309df884dfdccf36d965d6106775f87
+homeassistant_device_living_room_led_strip: 701b034fa244927bd23816acc952e4fa
+homeassistant_device_corridor_led_strip: b97c558aa72dd66f1a63fdc4302cb017
+
 # Cockpit's default port, which is set by its systemd socket.
 cockpit_port: 9090
 

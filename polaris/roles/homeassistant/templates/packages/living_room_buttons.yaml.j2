@@ -1,0 +1,58 @@
+automation:
+  - id: "1484239055"
+    alias: Living Room LED Strip Toggle
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_living_room_buttons }}"
+        type: action
+        subtype: single_button_1
+    actions:
+      - action: light.toggle
+        target:
+          device_id: "{{ homeassistant_device_living_room_led_strip }}"
+    mode: single
+
+  - id: "3011909066"
+    alias: Living Room LED Strip Next Preset
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_living_room_buttons }}"
+        type: action
+        subtype: single_button_2
+    actions:
+      - action: select.select_next
+        target:
+          device_id: "{{ homeassistant_device_living_room_led_strip }}"
+        data:
+          cycle: true
+    mode: single
+
+  - id: "3685886346"
+    alias: Living Room LED Strip LedFx Toggle
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_living_room_buttons }}"
+        type: action
+        subtype: single_button_3
+    actions:
+      - action: switch.toggle
+        target:
+          entity_id: switch.ledfx
+    mode: single
+
+  - id: "6184223196"
+    alias: Corridor LED Strip Toggle
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_living_room_buttons }}"
+        type: action
+        subtype: single_button_4
+    actions:
+      - action: light.toggle
+        target:
+          device_id: "{{ homeassistant_device_corridor_led_strip }}"
+    mode: single

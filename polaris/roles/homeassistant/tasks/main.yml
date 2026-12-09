@@ -63,6 +63,7 @@
   loop:
     - ledfx.yaml
     - bluetooth_pairing.yaml
+    - living_room_buttons.yaml
   notify: Restart homeassistant
 
 - name: Start homeassistant
