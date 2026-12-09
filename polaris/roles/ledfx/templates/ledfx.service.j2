@@ -7,6 +7,9 @@ After=docker.service
 [Service]
 WorkingDirectory=/srv/ledfx
 ExecStart=/usr/bin/docker compose up
+# Ask LedFx to shutdown itself for a quicker response before turning it off
+# entirely to reduce power consumption.
+ExecStop=-/usr/bin/curl --silent --show-error --max-time 2 --output /dev/null --json '{"action":"shutdown"}' http://127.0.0.1:{{ ledfx_port }}/api/power
 ExecStop=/usr/bin/docker compose down
 Restart=on-failure
 RestartSec=10
