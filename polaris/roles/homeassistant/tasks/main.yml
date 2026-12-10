@@ -64,6 +64,7 @@
     - ledfx.yaml
     - bluetooth_pairing.yaml
     - living_room_buttons.yaml
+    - kitchen_switch.yaml
   notify: Restart homeassistant
 
 - name: Start homeassistant
