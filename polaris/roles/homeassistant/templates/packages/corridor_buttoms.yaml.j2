@@ -1,0 +1,44 @@
+automation:
+  - id: "9602399709"
+    alias: Corridor LED Strip Toggle
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_corridor_buttons }}"
+        type: action
+        subtype: single_button_1
+    actions:
+      - action: light.toggle
+        target:
+          device_id: "{{ homeassistant_device_corridor_led_strip }}"
+    mode: single
+
+  - id: "1045795761"
+    alias: Corridor LED Strip Next Preset
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_corridor_buttons }}"
+        type: action
+        subtype: single_button_2
+    actions:
+      - action: select.select_next
+        target:
+          device_id: "{{ homeassistant_device_corridor_led_strip }}"
+        data:
+          cycle: true
+    mode: single
+
+  - id: "2508968294"
+    alias: Corridor LED Strip LedFx Toggle
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_corridor_buttons }}"
+        type: action
+        subtype: single_button_3
+    actions:
+      - action: switch.toggle
+        target:
+          entity_id: switch.ledfx
+    mode: single

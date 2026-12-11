@@ -65,6 +65,7 @@
     - bluetooth_pairing.yaml
     - living_room_buttons.yaml
     - kitchen_switch.yaml
+    - corridor_buttoms.yaml
   notify: Restart homeassistant
 
 - name: Start homeassistant
