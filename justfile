@@ -1,3 +1,4 @@
+# List all available commands.
 default:
     @just --list
 
@@ -26,3 +27,11 @@ fmt:
 # Run trailer gathering script.
 trailers:
     uv run ./scripts/trailer-tools.py add --languages=de smb://polaris/storage/media/Movies
+
+# Check the backup.
+backup-status:
+    uv run ./scripts/restore-tools.py status
+
+# Restore the backup.
+restore:
+    uv run ./scripts/restore-tools.py restore ./restore
