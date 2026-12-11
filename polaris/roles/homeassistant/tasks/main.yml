@@ -60,14 +60,22 @@
     owner: root
     group: root
     mode: "0644"
-  loop:
-    - bedroom_buttons.yaml
-    - bluetooth_pairing.yaml
-    - corridor_buttoms.yaml
-    - kitchen_buttons.yaml
-    - kitchen_switch.yaml
-    - ledfx.yaml
-    - living_room_buttons.yaml
+  loop: "{{ homeassistant_packages }}"
+  notify: Restart homeassistant
+
+- name: Find homeassistant packages
+  ansible.builtin.find:
+    paths: /srv/homeassistant/config/packages
+    file_type: any
+    hidden: true
+  register: homeassistant_existing_packages
+
+# Packages that were removed or renamed would otherwise still be loaded by homeassistant.
+- name: Remove stale homeassistant packages
+  ansible.builtin.file:
+    path: "/srv/homeassistant/config/packages/{{ item }}"
+    state: absent
+  loop: "{{ homeassistant_existing_packages.files | map(attribute='path') | map('basename') | difference(homeassistant_packages) }}"
   notify: Restart homeassistant
 
 - name: Start homeassistant

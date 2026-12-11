@@ -1,0 +1,10 @@
+# Package files deployed to /srv/homeassistant/config/packages. Any other file in that directory
+# is removed.
+homeassistant_packages:
+  - bedroom_buttons.yaml
+  - bedroom_switch.yaml
+  - bluetooth_pairing.yaml
+  - corridor_buttoms.yaml
+  - kitchen_buttons.yaml
+  - ledfx.yaml
+  - living_room_buttons.yaml
