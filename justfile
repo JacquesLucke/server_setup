@@ -1,0 +1,28 @@
+default:
+    @just --list
+
+# Deploy one or more hosts: `just deploy polaris`, `just deploy polaris vega`.
+deploy +hosts:
+    uv run ansible-playbook {{ append("/setup.yml", hosts) }} --ask-vault-pass
+
+# Deploy all hosts.
+deploy-all: (deploy "polaris" "sirius" "vega")
+
+# Edit a host's vault, or the shared one: `just vault polaris`, `just vault all`.
+vault host:
+    uv run ansible-vault edit {{ if host == "all" { "group_vars" } else { "host_vars" } }}/{{ host }}/vault.yml
+
+# Lint, type-check and format-check everything.
+check:
+    uv run ruff check
+    uv run ruff format --check
+    uv run pyright
+    uv run ansible-lint
+
+# Format the Python scripts.
+fmt:
+    uv run ruff format
+
+# Run trailer gathering script.
+trailers:
+    uv run ./scripts/trailer-tools.py add --languages=de smb://polaris/storage/media/Movies

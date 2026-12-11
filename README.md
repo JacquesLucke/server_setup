@@ -6,32 +6,28 @@ Connection info is in [inventory.ini](inventory.ini).
 
 ## Commands
 
+Common commands are in the [justfile](justfile) and run with [just](https://github.com/casey/just).
+
 ```sh
 # Run on the machine controlling the server (not the server itself).
 
-# Updates can be deployed to each machine separately.
-uv run ansible-playbook polaris/setup.yml --ask-vault-pass
-uv run ansible-playbook sirius/setup.yml --ask-vault-pass
-uv run ansible-playbook vega/setup.yml --ask-vault-pass
+# List all commands.
+just
 
-# Deploy all with one command.
-uv run ansible-playbook polaris/setup.yml sirius/setup.yml vega/setup.yml --ask-vault-pass
+# Deploy one or more machines, or all of them.
+just deploy polaris
+just deploy sirius vega
+just deploy-all
 
-# Edit vault commands.
-uv run ansible-vault edit host_vars/polaris/vault.yml
-uv run ansible-vault edit host_vars/sirius/vault.yml
-uv run ansible-vault edit host_vars/vega/vault.yml
-uv run ansible-vault edit group_vars/all/vault.yml
-```
+# Edit the vault of a machine, or the one shared by all machines.
+just vault polaris
+just vault all
 
-```sh
-# Check the Python scripts that are deployed to the servers.
-uv run pyright
-uv run ruff check
-uv run ruff format
+# Check the Python scripts and Ansible files. Ansible-lint also runs before deploying.
+just check
 
-# Check the Ansible files. Also runs before deploying.
-uv run ansible-lint
+# Format the Python scripts.
+just fmt
 ```
 
 ## Polaris
