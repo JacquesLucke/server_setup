@@ -1,0 +1,14 @@
+automation:
+  - id: "5517554840"
+    alias: Kitchen LED Strip Toggle
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_kitchen_buttons }}"
+        type: action
+        subtype: single_button_1
+    actions:
+      - action: light.toggle
+        target:
+          device_id: "{{ homeassistant_device_kitchen_led_strip }}"
+    mode: single

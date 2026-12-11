@@ -66,6 +66,7 @@
     - living_room_buttons.yaml
     - kitchen_switch.yaml
     - corridor_buttoms.yaml
+    - kitchen_buttons.yaml
   notify: Restart homeassistant
 
 - name: Start homeassistant
