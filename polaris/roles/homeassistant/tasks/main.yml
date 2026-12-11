@@ -61,12 +61,13 @@
     group: root
     mode: "0644"
   loop:
-    - ledfx.yaml
+    - bedroom_buttons.yaml
     - bluetooth_pairing.yaml
-    - living_room_buttons.yaml
-    - kitchen_switch.yaml
     - corridor_buttoms.yaml
     - kitchen_buttons.yaml
+    - kitchen_switch.yaml
+    - ledfx.yaml
+    - living_room_buttons.yaml
   notify: Restart homeassistant
 
 - name: Start homeassistant
