@@ -1,7 +1,7 @@
 services:
   landing:
     container_name: landing
-    image: nginx:1.30.7-alpine@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3
+    image: nginx:1.31.11-alpine@sha256:05bbdd396baa23e1a0d84ea5d8794b5fc2ff3f1039570159041fd859d7fec96e
     volumes:
       - /srv/landing/html:/usr/share/nginx/html:ro
     ports:
