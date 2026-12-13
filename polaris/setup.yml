@@ -39,6 +39,7 @@
     - audiobookshelf
     - paperless
     - copyparty
+    - litellm
     - control_panel
     - zigbee2mqtt
     - homeassistant

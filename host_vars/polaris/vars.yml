@@ -47,6 +47,7 @@ ledfx_port: 8888
 control_panel_port: 8070
 audiobookshelf_port: 13378
 zigbee2mqtt_port: 8080
+litellm_port: 4000
 
 # If changed, the port also needs to be updated in Seerr's config file.
 jellyfin_port: 8096
@@ -88,6 +89,7 @@ landing_services:
   - { name: LedFx, port: "{{ ledfx_port }}" }
   - { name: Beszel, port: "{{ beszel_port }}" }
   - { name: Control Panel, port: "{{ control_panel_port }}" }
+  - { name: LiteLLM, port: "{{ litellm_port }}", check_path: health/liveliness }
   # Cockpit's pages can't be fetched from other origins, but its ping endpoint can. The check only
   # succeeds once the self-signed certificate has been accepted in the browser.
   - { name: Cockpit, port: "{{ cockpit_port }}", check_path: ping, scheme: https }

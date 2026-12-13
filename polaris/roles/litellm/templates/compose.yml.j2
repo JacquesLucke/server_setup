@@ -1,0 +1,10 @@
+services:
+  litellm:
+    container_name: litellm
+    image: ghcr.io/berriai/litellm:v1.113.3@sha256:64fa7b0363586fbf7bb4498d602cc41fe1b9419d2dda0851a3ff269ff11a3dbb
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    volumes:
+      - /srv/litellm/config.yaml:/app/config.yaml:ro
+    ports:
+      - "{{ litellm_port }}:4000"
+    restart: unless-stopped

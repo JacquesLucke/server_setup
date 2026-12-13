@@ -1,0 +1,29 @@
+- name: Create litellm directory
+  ansible.builtin.file:
+    path: /srv/litellm
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Copy litellm config
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /srv/litellm/config.yaml
+    owner: "65532"
+    group: "65532"
+    mode: "0600"
+  notify: Restart litellm
+
+- name: Copy litellm compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: /srv/litellm/compose.yml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Start litellm
+  community.docker.docker_compose_v2:
+    project_src: /srv/litellm
+    state: present
