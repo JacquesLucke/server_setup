@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:best-practices"],
+  "minimumReleaseAge": "3 days",
+  "lockFileMaintenance": { "enabled": true },
   "customManagers": [
     {
       "customType": "regex",
@@ -10,15 +12,6 @@
         "image: (?<depName>[^\\s:@]+):(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]+)"
       ],
       "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
-      "description": "Ente CLI release downloaded by the ente_backup role",
-      "managerFilePatterns": ["/^polaris/roles/ente_backup/vars/main\\.yml$/"],
-      "matchStrings": ["ente_backup_cli_version: \"(?<currentValue>[^\"]+)\""],
-      "depNameTemplate": "ente/ente",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^ente-cli-v(?<version>.+)$"
     }
   ],
   "packageRules": [
@@ -33,15 +26,10 @@
       "dependencyDashboardApproval": true
     },
     {
-      "matchManagers": ["pep621"],
+      "description": "Group all minor and patch updates into a single PR.",
       "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "python dependencies"
-    },
-    {
-      "matchDepNames": ["ente/ente"],
-      "prBodyNotes": [
-        "⚠️ Update `ente_backup_cli_sha256` in `polaris/roles/ente_backup/vars/main.yml` before merging."
-      ]
+      "groupName": "all non-major dependencies",
+      "groupSlug": "all-minor-patch"
     }
   ]
 }
