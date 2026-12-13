@@ -4,7 +4,7 @@ homeassistant_packages:
   - bedroom_buttons.yaml
   - bedroom_switch.yaml
   - bluetooth_pairing.yaml
-  - corridor_buttoms.yaml
+  - corridor_buttons.yaml
   - kitchen_buttons.yaml
   - ledfx.yaml
   - living_room_buttons.yaml

@@ -119,7 +119,7 @@ journalctl -fu snapraid-maintenance.service
 
 ## Updates
 
-1. Update packages and reboot if needed..
+1. Update packages and reboot if needed.
     ```sh
     sudo apt update
     sudo apt full-upgrade
