@@ -1,6 +1,36 @@
 automation:
+  - id: "6404412302"
+    alias: Bedroom > Bedroom Strip > Toggle
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_bedroom_buttons }}"
+        type: action
+        subtype: single_button_1
+    actions:
+      - action: light.toggle
+        target:
+          device_id: "{{ homeassistant_device_bedroom_led_strip }}"
+    mode: single
+
+  - id: "7358207649"
+    alias: Bedroom > Bedroom Strip > Next Preset
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_bedroom_buttons }}"
+        type: action
+        subtype: single_button_2
+    actions:
+      - action: select.select_next
+        target:
+          entity_id: "{{ homeassistant_entity_bedroom_led_strip_preset }}"
+        data:
+          cycle: true
+    mode: single
+
   - id: "4616660193"
-    alias: Corridor LED Strip Toggle in Bedroom
+    alias: Bedroom > Corridor Strip > Toggle
     triggers:
       - trigger: device
         domain: mqtt

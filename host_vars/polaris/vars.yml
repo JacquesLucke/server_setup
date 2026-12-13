@@ -68,11 +68,14 @@ homeassistant_device_kitchen_led_strip: 871ad4c2e411c1bee9b55c9275e8be6d
 homeassistant_device_corridor_buttons: ec6ab29fbf6a8a083abfb85f849f4946
 homeassistant_device_kitchen_buttons: 1e244be185aca438c50e2a44c8589dc5
 homeassistant_device_bedroom_buttons: 59373024ba01b32b6af7f3b21054ec8a
+homeassistant_device_bedroom_led_strip: 60fb14b5719f30483afb8c9ac413829c
 
 # Entity ids for automations that need them instead of device ids, e.g. for state conditions or
 # when a device has multiple entities of the same kind. They are shown in an entity's settings.
 homeassistant_entity_corridor_led_strip: light.wled_corridor
 homeassistant_entity_corridor_led_strip_preset: select.wled_corridor_preset
+homeassistant_entity_bedroom_led_strip: light.bedroom_bedroom_wled_strip
+homeassistant_entity_bedroom_led_strip_preset: select.bedroom_bedroom_wled_strip_preset
 
 # Cockpit's default port, which is set by its systemd socket.
 cockpit_port: 9090

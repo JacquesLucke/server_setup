@@ -1,6 +1,6 @@
 automation:
   - id: "1930924902"
-    alias: Corridor LED Strip Toggle from Bedroom
+    alias: Bed > Corridor Strip > Toggle
     triggers:
       - trigger: device
         domain: mqtt
@@ -24,8 +24,8 @@ automation:
               option: Cosy
     mode: single
 
-  {# - id: "6221820772"
-    alias: Kitchen LED Strip Off
+  - id: "1414162610"
+    alias: Bed > Bedroom Strip > Toggle
     triggers:
       - trigger: device
         domain: mqtt
@@ -33,7 +33,18 @@ automation:
         type: action
         subtype: "off"
     actions:
-      - action: light.turn_off
-        target:
-          device_id: "{{ homeassistant_device_kitchen_led_strip }}"
-    mode: single #}
+      - if:
+          - condition: state
+            entity_id: "{{ homeassistant_entity_bedroom_led_strip }}"
+            state: "on"
+        then:
+          - action: light.turn_off
+            target:
+              entity_id: "{{ homeassistant_entity_bedroom_led_strip }}"
+        else:
+          - action: select.select_option
+            target:
+              entity_id: "{{ homeassistant_entity_bedroom_led_strip_preset }}"
+            data:
+              option: Night
+    mode: single
