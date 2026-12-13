@@ -1,10 +1,9 @@
 [project]
 name = "server-setup"
 version = "0.1.0"
-# Python 3.15 is not yet supported by ansible.
-requires-python = ">=3.14,<3.15"
+requires-python = ">=3.15"
 dependencies = [
-    "ansible>=14.6.0",
+    "ansible>=15.1.0",
     "ansible-lint>=26.11.0",
     "bcrypt>=5.0.0",
     "hcloud>=2.28.0",

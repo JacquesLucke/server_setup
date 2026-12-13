@@ -18,7 +18,8 @@ check:
     uv run ruff check
     uv run ruff format --check
     uv run pyright
-    uv run ansible-lint
+    # Ansible-lint loads every installed plugin, so it warns about unused ones.
+    ANSIBLE_DEPRECATION_WARNINGS=False uv run ansible-lint
 
 # Format the Python scripts.
 fmt:
