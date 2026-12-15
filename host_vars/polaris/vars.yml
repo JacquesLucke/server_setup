@@ -111,6 +111,10 @@ backup_archives:
   - { name: jellyfin, pattern: /mnt/storage/app_backup/jellyfin/jellyfin-backup-*.zip }
   - { name: paperless, pattern: /mnt/storage/app_backup/paperless/paperless-backup-*.zip }
 
+# Folders that are backed up to sirius directly.
+backup_folders:
+  - { name: data, path: /mnt/storage/data }
+
 # Directory on the internal SSD that contains the extracted backups. It's cleared on every run.
 backup_staging_dir: /var/lib/backup-staging
 

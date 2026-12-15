@@ -21,6 +21,20 @@ argument_specs:
             type: str
             required: true
             description: Glob pattern of the archives.
+      backup_folders:
+        type: list
+        elements: dict
+        required: true
+        description: Folders that are backed up directly without extracting them first.
+        options:
+          name:
+            type: str
+            required: true
+            description: Name of the folder, used as the restic tag.
+          path:
+            type: path
+            required: true
+            description: Path of the folder.
       backup_staging_dir:
         type: path
         required: true

@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 # Extracts the newest backup of each app into a staging directory and backs it up
 # to sirius with restic. Extracting lets restic deduplicate between the backups.
+# Folders that contain plain files are backed up directly without staging.
 # Each app gets its own snapshot, tagged with its name, so that a problem with one
 # app doesn't block the others and the snapshots can be kept for different times.
 
@@ -13,6 +14,8 @@ import tarfile
 import time
 import traceback
 import zipfile
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, ValidationError
@@ -35,9 +38,15 @@ class Archive(Model):
     pattern: str
 
 
+class Folder(Model):
+    name: str
+    path: Path
+
+
 class Config(Model):
     staging_dir: Path
     archives: list[Archive]
+    folders: list[Folder]
 
 
 class BackupError(Exception):
@@ -51,18 +60,23 @@ def main() -> None:
     shutil.rmtree(config.staging_dir, ignore_errors=True)
     config.staging_dir.mkdir(mode=0o700)
 
+    jobs: list[tuple[str, Callable[[], None]]] = [
+        *((a.name, partial(back_up_archive, a, config.staging_dir)) for a in config.archives),
+        *((f.name, partial(back_up_folder, f)) for f in config.folders),
+    ]
+
     failed: list[str] = []
-    for archive in config.archives:
-        print(f"Backing up {archive.name}", flush=True)
+    for name, job in jobs:
+        print(f"Backing up {name}", flush=True)
         try:
-            back_up_archive(archive, config.staging_dir)
+            job()
         except BackupError as e:
-            print(f"Backup of {archive.name} failed: {e}", file=sys.stderr, flush=True)
-            failed.append(archive.name)
-        except Exception:  # noqa: BLE001 - one app must not stop the others.
-            print(f"Backup of {archive.name} failed:", file=sys.stderr, flush=True)
+            print(f"Backup of {name} failed: {e}", file=sys.stderr, flush=True)
+            failed.append(name)
+        except Exception:  # noqa: BLE001 - one backup must not stop the others.
+            print(f"Backup of {name} failed:", file=sys.stderr, flush=True)
             traceback.print_exc()
-            failed.append(archive.name)
+            failed.append(name)
 
     if failed:
         sys.exit(f"Backup failed for {', '.join(failed)}")
@@ -90,9 +104,20 @@ def back_up_archive(archive: Archive, staging_dir: Path) -> None:
     # Remember the original file name, which is needed to restore some backups.
     (dest / "source.txt").write_text(f"{newest}\n")
 
-    result = subprocess.run(["restic-sirius", "backup", "--tag", archive.name, dest], check=False)
+    run_restic_backup(archive.name, dest)
+
+
+def back_up_folder(folder: Folder) -> None:
+    # E.g. when the storage is not mounted.
+    if not folder.path.is_dir():
+        raise BackupError(f"Folder for {folder.name} does not exist: {folder.path}")
+    run_restic_backup(folder.name, folder.path)
+
+
+def run_restic_backup(name: str, path: Path) -> None:
+    result = subprocess.run(["restic-sirius", "backup", "--tag", name, path], check=False)
     if result.returncode != 0:
-        raise BackupError(f"restic failed for {archive.name} with exit code {result.returncode}")
+        raise BackupError(f"restic failed for {name} with exit code {result.returncode}")
 
 
 def find_newest(archive: Archive) -> Path:

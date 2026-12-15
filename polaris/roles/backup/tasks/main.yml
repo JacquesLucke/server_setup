@@ -45,7 +45,7 @@
 
 - name: Copy backup config
   ansible.builtin.copy:
-    content: "{{ {'staging_dir': backup_staging_dir, 'archives': backup_archives} | to_nice_json }}\n"
+    content: "{{ {'staging_dir': backup_staging_dir, 'archives': backup_archives, 'folders': backup_folders} | to_nice_json }}\n"
     dest: /etc/backup/config.json
     owner: root
     group: root
