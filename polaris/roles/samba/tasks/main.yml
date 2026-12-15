@@ -26,10 +26,10 @@
   changed_when: false
   check_mode: false
 
-- name: Add jacques as Samba user
-  ansible.builtin.command: smbpasswd -s -a jacques
+- name: Add the main user as Samba user
+  ansible.builtin.command: smbpasswd -s -a {{ main_user.name }}
   args:
     stdin: "{{ vault_samba_password }}\n{{ vault_samba_password }}"
-  when: samba_users.stdout_lines | select('match', '^jacques:') | list | length == 0
+  when: samba_users.stdout_lines | select('match', '^' ~ main_user.name ~ ':') | list | length == 0
   changed_when: true
   no_log: true

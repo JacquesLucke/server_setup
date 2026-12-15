@@ -9,20 +9,20 @@
     state: present
     update_cache: true
 
-# PipeWire runs as user service of jacques. There is no desktop login, so the user
+# PipeWire runs as user service of the main user. There is no desktop login, so the user
 # services have to be started at boot instead.
-- name: Start the user services of jacques at boot
+- name: Start the user services of the main user at boot
   ansible.builtin.command:
-    cmd: loginctl enable-linger jacques
-    creates: /var/lib/systemd/linger/jacques
+    cmd: loginctl enable-linger {{ main_user.name }}
+    creates: /var/lib/systemd/linger/{{ main_user.name }}
 
 # Without a desktop login, access to sound devices is not granted automatically.
-- name: Allow jacques to access sound devices
+- name: Allow the main user to access sound devices
   ansible.builtin.user:
-    name: jacques
+    name: "{{ main_user.name }}"
     groups: audio
     append: true
-  notify: Restart user services of jacques
+  notify: Restart user services of the main user
 
 - name: Create WirePlumber config directory
   ansible.builtin.file:
@@ -66,6 +66,6 @@
     - pipewire-pulse.service
     - wireplumber.service
   become: true
-  become_user: jacques
+  become_user: "{{ main_user.name }}"
   environment:
-    XDG_RUNTIME_DIR: /run/user/1000
+    XDG_RUNTIME_DIR: /run/user/{{ main_user.id }}

@@ -2,8 +2,8 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    owner: "1000"
-    group: "1000"
+    owner: "{{ main_user.id }}"
+    group: "{{ main_user.id }}"
     mode: "0750"
   loop:
     - /srv/ledfx

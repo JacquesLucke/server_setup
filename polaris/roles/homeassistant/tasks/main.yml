@@ -14,8 +14,8 @@
   ansible.builtin.file:
     path: /mnt/storage/app_backup/homeassistant
     state: directory
-    owner: jacques
-    group: jacques
+    owner: "{{ main_user.name }}"
+    group: "{{ main_user.name }}"
     mode: "0750"
 
 - name: Copy homeassistant compose file

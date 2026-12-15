@@ -15,5 +15,5 @@ services:
       - /srv/ledfx/config:/home/ledfx/ledfx-config
       # PipeWire's PulseAudio socket. The container user has the same uid as
       # the main user who runs PipeWire, so it is allowed to connect.
-      - /run/user/1000/pulse:/run/pulse
+      - /run/user/{{ main_user.id }}/pulse:/run/pulse
       - /etc/localtime:/etc/localtime:ro

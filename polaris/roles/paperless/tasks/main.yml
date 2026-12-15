@@ -1,14 +1,9 @@
-- name: Look up the jacques user
-  ansible.builtin.getent:
-    database: passwd
-    key: jacques
-
 - name: Create paperless data directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    owner: jacques
-    group: jacques
+    owner: "{{ main_user.name }}"
+    group: "{{ main_user.name }}"
     mode: "0750"
   loop:
     - /srv/paperless

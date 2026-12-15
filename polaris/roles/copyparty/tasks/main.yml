@@ -1,29 +1,24 @@
-# Copyparty runs as jacques so uploads belong to the same user as the other
+# Copyparty runs as the main user so uploads belong to the same user as the other
 # media files.
-- name: Look up the jacques user
-  ansible.builtin.getent:
-    database: passwd
-    key: jacques
-
 - name: Create copyparty data directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    owner: jacques
-    group: jacques
+    owner: "{{ main_user.name }}"
+    group: "{{ main_user.name }}"
     mode: "0750"
   loop:
     - /srv/copyparty
     - /srv/copyparty/config
     - /srv/copyparty/hist
 
-# Contains the passwords, so only jacques (the container user) can read it.
+# Contains the passwords, so only the main user (the container user) can read it.
 - name: Copy copyparty config
   ansible.builtin.template:
     src: copyparty.conf.j2
     dest: /srv/copyparty/config/copyparty.conf
-    owner: jacques
-    group: jacques
+    owner: "{{ main_user.name }}"
+    group: "{{ main_user.name }}"
     mode: "0600"
   notify: Restart copyparty
 

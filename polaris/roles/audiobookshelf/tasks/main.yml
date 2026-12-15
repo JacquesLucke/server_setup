@@ -1,16 +1,11 @@
-# Audiobookshelf runs as jacques so it can write to the audiobooks folder,
-# which is owned by jacques.
-- name: Look up the jacques user
-  ansible.builtin.getent:
-    database: passwd
-    key: jacques
-
+# Audiobookshelf runs as the main user so it can write to the audiobooks folder,
+# which is owned by the main user.
 - name: Create audiobookshelf data directories
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    owner: jacques
-    group: jacques
+    owner: "{{ main_user.name }}"
+    group: "{{ main_user.name }}"
     mode: "0750"
   loop:
     - /srv/audiobookshelf

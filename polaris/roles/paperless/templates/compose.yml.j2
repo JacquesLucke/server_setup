@@ -12,8 +12,8 @@ services:
       - /mnt/storage/app_backup/paperless:/usr/src/paperless/backup
     environment:
       # The container starts as root and drops to this user.
-      USERMAP_UID: "{{ ansible_facts.getent_passwd.jacques[1] }}"
-      USERMAP_GID: "{{ ansible_facts.getent_passwd.jacques[2] }}"
+      USERMAP_UID: "{{ main_user.id }}"
+      USERMAP_GID: "{{ main_user.id }}"
       PAPERLESS_REDIS: redis://paperless-broker:6379
       PAPERLESS_DBENGINE: sqlite
       PAPERLESS_SECRET_KEY: "{{ vault_paperless_secret_key }}"

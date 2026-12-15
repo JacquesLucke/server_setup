@@ -1,0 +1,4 @@
+# The regular login user on all servers. Services that need to access its files run as it.
+main_user:
+  name: jacques
+  id: 1000

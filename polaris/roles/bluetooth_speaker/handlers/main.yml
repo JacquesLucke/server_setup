@@ -19,6 +19,6 @@
     state: restarted
     scope: user
   become: true
-  become_user: jacques
+  become_user: "{{ main_user.name }}"
   environment:
-    XDG_RUNTIME_DIR: /run/user/1000
+    XDG_RUNTIME_DIR: /run/user/{{ main_user.id }}

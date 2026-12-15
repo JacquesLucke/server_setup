@@ -1,6 +1,6 @@
-- name: Restart user services of jacques
+- name: Restart user services of the main user
   ansible.builtin.systemd_service:
-    name: user@1000.service
+    name: user@{{ main_user.id }}.service
     state: restarted
 
 - name: Restart wireplumber
@@ -9,6 +9,6 @@
     state: restarted
     scope: user
   become: true
-  become_user: jacques
+  become_user: "{{ main_user.name }}"
   environment:
-    XDG_RUNTIME_DIR: /run/user/1000
+    XDG_RUNTIME_DIR: /run/user/{{ main_user.id }}

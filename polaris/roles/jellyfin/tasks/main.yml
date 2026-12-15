@@ -1,10 +1,5 @@
-# Jellyfin runs as jacques so it can store metadata next to the media files,
-# which are owned by jacques.
-- name: Look up the jacques user
-  ansible.builtin.getent:
-    database: passwd
-    key: jacques
-
+# Jellyfin runs as the main user so it can store metadata next to the media files,
+# which are owned by the main user.
 - name: Look up the render group for GPU access
   ansible.builtin.getent:
     database: group
@@ -14,8 +9,8 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    owner: jacques
-    group: jacques
+    owner: "{{ main_user.name }}"
+    group: "{{ main_user.name }}"
     mode: "0750"
   loop:
     - /srv/jellyfin

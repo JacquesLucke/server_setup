@@ -1,0 +1,34 @@
+# Checks that run before every deploy, imported by each host's setup.yml.
+- name: Validate vault data against vault_schema
+  ansible.utils.validate:
+    data: "{{ lookup('ansible.builtin.unvault', inventory_dir ~ '/host_vars/' ~ inventory_hostname ~ '/vault.yml') | from_yaml }}"
+    criteria: "{{ vault_schema }}"
+    engine: ansible.utils.jsonschema
+- name: Validate shared vault data against shared_vault_schema
+  ansible.utils.validate:
+    data: "{{ lookup('ansible.builtin.unvault', inventory_dir ~ '/group_vars/all/vault.yml') | from_yaml }}"
+    criteria: "{{ shared_vault_schema }}"
+    engine: ansible.utils.jsonschema
+- name: Look up the main user
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ main_user.name }}"
+# The roles use main_user.id for both the uid and gid.
+- name: Check the uid and gid of the main user
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.getent_passwd[main_user.name][1] | int == main_user.id
+      - ansible_facts.getent_passwd[main_user.name][2] | int == main_user.id
+    fail_msg: "{{ main_user.name }} must have uid and gid {{ main_user.id }}"
+    quiet: true
+- name: Check the Python scripts and Ansible files
+  ansible.builtin.command:
+    cmd: "uv run {{ item }}"
+    chdir: "{{ inventory_dir }}"
+  loop:
+    - pyright
+    - ruff check
+    - ansible-lint
+  delegate_to: localhost
+  become: false
+  changed_when: false

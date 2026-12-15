@@ -19,8 +19,8 @@
   ansible.builtin.file:
     path: "{{ item.mount }}"
     state: directory
-    owner: jacques
-    group: jacques
+    owner: "{{ main_user.name }}"
+    group: "{{ main_user.name }}"
     mode: "0755"
   loop: "{{ mergerfs_disks }}"
 

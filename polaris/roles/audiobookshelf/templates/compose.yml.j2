@@ -2,7 +2,7 @@ services:
   audiobookshelf:
     container_name: audiobookshelf
     image: ghcr.io/advplyr/audiobookshelf:2.38.0@sha256:60064c23f32fd9099fd39e82c5132c51701d1221135bbca04cd099b589e1edc3
-    user: "{{ ansible_facts.getent_passwd.jacques[1] }}:{{ ansible_facts.getent_passwd.jacques[2] }}"
+    user: "{{ main_user.id }}:{{ main_user.id }}"
     volumes:
       - /srv/audiobookshelf/config:/config
       - /srv/audiobookshelf/metadata:/metadata
