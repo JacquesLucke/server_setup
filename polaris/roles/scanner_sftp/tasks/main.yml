@@ -1,0 +1,40 @@
+# The user's primary group is the main user's group, so that paperless (which runs as the main
+# user) can read and delete the uploaded files. The home is relative to the chroot.
+- name: Create scanner user
+  ansible.builtin.user:
+    name: scanner
+    group: "{{ main_user.name }}"
+    system: true
+    home: /consume
+    create_home: false
+    shell: /usr/sbin/nologin
+    password: "{{ vault_scanner_sftp_password | password_hash('sha512', salt=('scanner' | hash('sha256'))[:16]) }}"
+
+# SSH requires the chroot and its parents to be owned by root and not writable by others.
+- name: Create scanner chroot directory
+  ansible.builtin.file:
+    path: /srv/scanner
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# The mount creates the mountpoint. Managing it with a file task would change the permissions of
+# the mounted consume folder instead.
+- name: Mount paperless consume folder into the scanner chroot
+  ansible.posix.mount:
+    path: /srv/scanner/consume
+    src: /mnt/storage/paperless/consume
+    fstype: none
+    opts: bind,x-systemd.requires-mounts-for=/mnt/storage
+    state: mounted
+
+- name: Configure SFTP access for the scanner
+  ansible.builtin.template:
+    src: scanner-sftp.conf.j2
+    dest: /etc/ssh/sshd_config.d/50-scanner-sftp.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: sshd -t -f %s
+  notify: Reload SSH

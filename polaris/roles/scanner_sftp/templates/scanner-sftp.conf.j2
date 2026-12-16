@@ -1,0 +1,18 @@
+# The scanner can only upload files with SFTP into paperless' consume folder.
+Match User scanner
+    ChrootDirectory /srv/scanner
+    # Uploads belong to the main user's group, so paperless and samba access them through the
+    # group. The umask only removes access for other users.
+    ForceCommand internal-sftp -u 0007
+    AllowTcpForwarding no
+    AllowAgentForwarding no
+    X11Forwarding no
+    PermitTTY no
+
+# The scanner doesn't support SSH keys well, so it logs in with a password, but only from its
+# fixed address.
+Match User scanner Address {{ scanner_sftp_address }}
+    PasswordAuthentication yes
+
+# Ends the Match block, so that it doesn't affect config that is read after this file.
+Match all

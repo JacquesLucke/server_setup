@@ -19,6 +19,7 @@
     - seerr
     - audiobookshelf
     - paperless
+    - scanner_sftp
     - copyparty
     - litellm
     - control_panel

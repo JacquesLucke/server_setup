@@ -11,8 +11,16 @@
     - /mnt/storage/paperless
     - /mnt/storage/paperless/media
     - /mnt/storage/paperless/export
-    - /mnt/storage/paperless/consume
     - /mnt/storage/app_backup/paperless
+
+# Group-writable so that the scanner can upload into it, see the scanner_sftp role.
+- name: Create paperless consume directory
+  ansible.builtin.file:
+    path: /mnt/storage/paperless/consume
+    state: directory
+    owner: "{{ main_user.name }}"
+    group: "{{ main_user.name }}"
+    mode: "0770"
 
 - name: Create paperless broker directory
   ansible.builtin.file:
