@@ -20,6 +20,8 @@ services:
       PAPERLESS_TIME_ZONE: Europe/Berlin
       # Both languages are included in the image.
       PAPERLESS_OCR_LANGUAGE: deu+eng
+      # Dates like birthdays that are often in documents but are never their creation date.
+      PAPERLESS_IGNORE_DATES: "{{ vault_paperless_ignore_dates | default([]) | join(',') }}"
     ports:
       - "{{ paperless_port }}:8000"
     restart: unless-stopped

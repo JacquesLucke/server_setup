@@ -75,6 +75,13 @@ vault_schema:
       description: >
         Secret key that Paperless uses to sign sessions. Generate it with
         python3 -c "import secrets; print(secrets.token_urlsafe(64))"
+    vault_paperless_ignore_dates:
+      type: array
+      description: >
+        Dates that Paperless never uses as a document's creation date, like birthdays (dd.mm.yyyy)".
+      items:
+        type: string
+        pattern: "^\\d{2}\\.\\d{2}\\.\\d{4}$"
     vault_scanner_sftp_password:
       type: string
       description: >
