@@ -52,6 +52,10 @@ forgejo_port: 3000
 # Port of Forgejo's own SSH server, used for cloning. Port 22 is taken by the host.
 forgejo_ssh_port: 2222
 
+# Branches that the bot syncs from upstream every hour. The bot needs write access to the repository.
+forgejo_upstream_repos:
+  - { repo: jacques/blender, upstream: "https://projects.blender.org/blender/blender.git", branch: main }
+
 # If changed, the port also needs to be updated in Seerr's config file.
 jellyfin_port: 8096
 

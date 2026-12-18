@@ -1,0 +1,12 @@
+[Unit]
+Description=Sync forgejo repositories with upstream
+Wants=network-online.target
+After=network-online.target docker.service
+OnFailure=notify-failure@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/forgejo-sync
+# Contains a bare clone of each repository.
+StateDirectory=forgejo-sync
+Nice=19

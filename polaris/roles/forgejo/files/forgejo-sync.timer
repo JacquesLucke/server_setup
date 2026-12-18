@@ -1,0 +1,8 @@
+[Unit]
+Description=Sync forgejo repositories with upstream every hour
+
+[Timer]
+OnCalendar=hourly
+
+[Install]
+WantedBy=timers.target

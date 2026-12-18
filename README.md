@@ -97,6 +97,13 @@ docker exec -it forgejo forgejo admin user create --admin --username jacques --e
 
 Repositories can then be cloned with `git clone ssh://git@polaris:2222/<user>/<repo>.git` after adding an SSH key in the web UI.
 
+Automations like the upstream sync use a bot user. Put its token into the vault as `vault_forgejo_bot_token` and add the bot as collaborator with write access to the repositories it should write to.
+
+```sh
+docker exec forgejo forgejo admin user create --username bot --email bot@noreply.localhost --random-password --must-change-password=false
+docker exec forgejo forgejo admin user generate-access-token --username bot --token-name main --scopes write:repository --raw
+```
+
 ### Restic
 
 The restic repository on sirius has to be initialized once before polaris can back up to it.

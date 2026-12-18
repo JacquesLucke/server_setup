@@ -53,6 +53,37 @@
     mode: "0644"
   notify: Reload systemd
 
+# The sync is only set up once the bot token exists, see the README.
+- name: Install git-lfs for the upstream sync
+  ansible.builtin.apt:
+    name: git-lfs
+    state: present
+    update_cache: true
+  when: vault_forgejo_bot_token is defined
+
+- name: Install upstream sync script
+  ansible.builtin.template:
+    src: forgejo-sync.j2
+    dest: /usr/local/bin/forgejo-sync
+    owner: root
+    group: root
+    # Contains the token.
+    mode: "0700"
+  when: vault_forgejo_bot_token is defined
+
+- name: Install upstream sync systemd units
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - forgejo-sync.service
+    - forgejo-sync.timer
+  when: vault_forgejo_bot_token is defined
+  notify: Reload systemd
+
 - name: Flush handlers so systemd knows the new units
   ansible.builtin.meta: flush_handlers
 
@@ -61,3 +92,10 @@
     name: forgejo-backup.timer
     state: started
     enabled: true
+
+- name: Enable upstream sync timer
+  ansible.builtin.systemd_service:
+    name: forgejo-sync.timer
+    state: started
+    enabled: true
+  when: vault_forgejo_bot_token is defined

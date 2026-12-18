@@ -112,6 +112,10 @@ vault_schema:
           litellm_params:
             type: object
             required: [model]
+    vault_forgejo_bot_token:
+      type: string
+      description: >
+        Access token of the bot user in Forgejo, used by automations.
     vault_beszel_agent_key:
       type: string
       description: >

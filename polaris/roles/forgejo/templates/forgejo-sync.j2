@@ -1,0 +1,35 @@
+#!/bin/bash
+# Pushes a branch of each upstream repository to the repository in forgejo, including the Git LFS
+# objects of the newest commit, so that the branch can be checked out from forgejo.
+set -euo pipefail
+
+# Authenticates as the bot, but only with forgejo. In the URL, Git LFS would warn about it.
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0=http.http://localhost:{{ forgejo_port }}/.extraHeader
+export GIT_CONFIG_VALUE_0="Authorization: Basic {{ ('bot:' ~ vault_forgejo_bot_token) | b64encode }}"
+
+sync() {
+    local repo=$1 upstream=$2 branch=$3
+    local dir=/var/lib/forgejo-sync/$repo.git
+    [ -d "$dir" ] || git init --bare --quiet "$dir"
+    cd "$dir"
+
+    git config remote.upstream.url "$upstream"
+    git config remote.forgejo.url "http://localhost:{{ forgejo_port }}/$repo.git"
+    # Git LFS only pushes objects of commits that aren't in forgejo yet, which it knows from the
+    # remote-tracking branch that git push updates.
+    git config remote.forgejo.fetch "+refs/heads/$branch:refs/remotes/forgejo/$branch"
+    # Otherwise Git LFS suggests enabling it on every push.
+    git config lfs.locksverify false
+
+    git fetch --quiet --no-tags upstream "+refs/heads/$branch:refs/heads/$branch"
+    # Objects of older commits weren't fetched, so they are skipped.
+    git lfs fetch upstream "$branch"
+    git -c lfs.allowincompletepush=true lfs push forgejo "$branch"
+    # Not forced, so that commits in forgejo that aren't upstream are never lost.
+    git push --quiet forgejo "$branch"
+}
+
+{% for item in forgejo_upstream_repos %}
+sync {{ item.repo | quote }} {{ item.upstream | quote }} {{ item.branch | quote }}
+{% endfor %}
