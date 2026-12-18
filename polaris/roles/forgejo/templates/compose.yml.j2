@@ -13,6 +13,8 @@ services:
       FORGEJO__server__ROOT_URL: "http://polaris:{{ forgejo_port }}/"
       FORGEJO__server__SSH_DOMAIN: polaris
       FORGEJO__server__SSH_PORT: "{{ forgejo_ssh_port }}"
+      # Git LFS works over both HTTP and SSH. Objects are stored in /var/lib/gitea/git/lfs.
+      FORGEJO__server__LFS_START_SERVER: "true"
       # Skips the install page, which anyone could use to take over the instance. The admin user
       # is created on the command line instead, see the README.
       FORGEJO__security__INSTALL_LOCK: "true"
