@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the forgejo repositories to the storage pool
+RequiresMountsFor=/mnt/storage/app_backup/forgejo
+OnFailure=notify-failure@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/forgejo-backup

@@ -1,0 +1,63 @@
+# Forgejo runs as the main user, which is also the user of the rootless image.
+- name: Create forgejo data directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ main_user.name }}"
+    group: "{{ main_user.name }}"
+    mode: "0750"
+  loop:
+    - /srv/forgejo
+    - /srv/forgejo/data
+    # Forgejo only creates it with the first repository, but the backup fails without it.
+    - /srv/forgejo/data/git
+    - /srv/forgejo/data/git/repositories
+    - /mnt/storage/app_backup/forgejo
+
+- name: Copy forgejo compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: /srv/forgejo/compose.yml
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Start forgejo
+  community.docker.docker_compose_v2:
+    project_src: /srv/forgejo
+    state: present
+
+- name: Install forgejo backup script
+  ansible.builtin.copy:
+    src: forgejo-backup
+    dest: /usr/local/bin/forgejo-backup
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install forgejo backup service
+  ansible.builtin.copy:
+    src: forgejo-backup.service
+    dest: /etc/systemd/system/forgejo-backup.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Install forgejo backup timer
+  ansible.builtin.template:
+    src: forgejo-backup.timer.j2
+    dest: /etc/systemd/system/forgejo-backup.timer
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Flush handlers so systemd knows the new units
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable forgejo backup timer
+  ansible.builtin.systemd_service:
+    name: forgejo-backup.timer
+    state: started
+    enabled: true

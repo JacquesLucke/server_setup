@@ -1,0 +1,17 @@
+#!/bin/bash
+# Dumps all forgejo repositories, the database and the config into a zip and removes old dumps.
+set -euo pipefail
+
+backup_dir=/mnt/storage/app_backup/forgejo
+# Each dump contains all repositories, so only few are kept.
+keep=2
+
+name="forgejo-backup-$(date +%F).zip"
+# The backup directory is mounted to /backup. Logs and search indexes don't need a backup.
+# The dump is renamed when it's complete, so that a failed dump isn't backed up.
+docker exec forgejo forgejo dump --file "/backup/$name.partial" --type zip \
+    --skip-log --skip-index --quiet
+mv "$backup_dir/$name.partial" "$backup_dir/$name"
+
+# The file names contain the date, so the oldest backups come first.
+ls "$backup_dir"/forgejo-backup-*.zip | head --lines -"$keep" | xargs --no-run-if-empty rm --

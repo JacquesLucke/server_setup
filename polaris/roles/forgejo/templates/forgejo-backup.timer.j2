@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the forgejo repositories every night
+
+[Timer]
+OnCalendar=*-*-* {{ forgejo_backup_time }}
+
+[Install]
+WantedBy=timers.target

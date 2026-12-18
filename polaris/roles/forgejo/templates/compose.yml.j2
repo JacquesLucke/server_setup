@@ -1,0 +1,24 @@
+services:
+  forgejo:
+    container_name: forgejo
+    image: codeberg.org/forgejo/forgejo:17.0.3-rootless@sha256:e35dcbe7539384afe5e90c42bb2a59c03763cfd971c0e4c46691638fc9415bcd
+    user: "{{ main_user.id }}:{{ main_user.id }}"
+    volumes:
+      - /srv/forgejo/data:/var/lib/gitea
+      - /mnt/storage/app_backup/forgejo:/backup
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      # These are written into app.ini on every start, other settings can be changed in there.
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__server__ROOT_URL: "http://polaris:{{ forgejo_port }}/"
+      FORGEJO__server__SSH_DOMAIN: polaris
+      FORGEJO__server__SSH_PORT: "{{ forgejo_ssh_port }}"
+      # Skips the install page, which anyone could use to take over the instance. The admin user
+      # is created on the command line instead, see the README.
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+    ports:
+      - "{{ forgejo_port }}:3000"
+      # The rootless image runs Forgejo's built-in SSH server.
+      - "{{ forgejo_ssh_port }}:2222"
+    restart: unless-stopped

@@ -87,6 +87,16 @@ Each machine needs to connect its beszel agent to the hub. On polaris, the agent
 
 Then run the playbook again.
 
+### Forgejo
+
+The install page is disabled, so the admin user has to be created on the command line.
+
+```sh
+docker exec -it forgejo forgejo admin user create --admin --username jacques --email <email> --random-password
+```
+
+Repositories can then be cloned with `git clone ssh://git@polaris:2222/<user>/<repo>.git` after adding an SSH key in the web UI.
+
 ### Restic
 
 The restic repository on sirius has to be initialized once before polaris can back up to it.

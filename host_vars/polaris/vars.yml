@@ -48,6 +48,9 @@ control_panel_port: 8070
 audiobookshelf_port: 13378
 zigbee2mqtt_port: 8080
 litellm_port: 4000
+forgejo_port: 3000
+# Port of Forgejo's own SSH server, used for cloning. Port 22 is taken by the host.
+forgejo_ssh_port: 2222
 
 # If changed, the port also needs to be updated in Seerr's config file.
 jellyfin_port: 8096
@@ -89,6 +92,7 @@ landing_services:
   - { name: Seerr, port: "{{ seerr_port }}" }
   - { name: Audiobookshelf, port: "{{ audiobookshelf_port }}" }
   - { name: Paperless, port: "{{ paperless_port }}" }
+  - { name: Forgejo, port: "{{ forgejo_port }}" }
   - { name: Copyparty, port: "{{ copyparty_port }}" }
   - { name: Home Assistant, port: "{{ homeassistant_port }}" }
   - { name: Zigbee2MQTT, port: "{{ zigbee2mqtt_port }}" }
@@ -102,6 +106,7 @@ landing_services:
 
 ente_backup_time: 03:03:00
 paperless_backup_time: 03:15:00
+forgejo_backup_time: 03:20:00
 jellyfin_backup_time: 03:30:00
 snapraid_sync_time: 03:40:00
 backup_time: 04:30:00
@@ -110,6 +115,7 @@ backup_time: 04:30:00
 # and Home Assistant create their backups on a schedule that is configured in their UIs.
 backup_archives:
   - { name: audiobookshelf, pattern: /mnt/storage/app_backup/audiobookshelf/*.audiobookshelf }
+  - { name: forgejo, pattern: /mnt/storage/app_backup/forgejo/forgejo-backup-*.zip }
   - { name: homeassistant, pattern: /mnt/storage/app_backup/homeassistant/*.tar }
   - { name: jellyfin, pattern: /mnt/storage/app_backup/jellyfin/jellyfin-backup-*.zip }
   - { name: paperless, pattern: /mnt/storage/app_backup/paperless/paperless-backup-*.zip }

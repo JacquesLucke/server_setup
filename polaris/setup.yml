@@ -22,6 +22,7 @@
     - scanner_sftp
     - copyparty
     - litellm
+    - forgejo
     - control_panel
     - zigbee2mqtt
     - homeassistant
