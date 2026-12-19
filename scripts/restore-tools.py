@@ -6,7 +6,7 @@
 import getpass
 import os
 import subprocess
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import typer
@@ -49,33 +49,36 @@ app = typer.Typer(no_args_is_help=True)
 
 @app.command()
 def status() -> None:
-    """Show when the latest snapshot of each tag was made and how the repository grew."""
+    """Show the latest snapshot and size of each tag, and how the repository grew."""
     env = restic_env()
     snapshots = load_snapshots(env)
-    print("Latest snapshots:")
+    # The size is the deduplicated data referenced by all snapshots of a tag. Data shared
+    # between tags is counted for each of them.
+    print("Tags:")
     for tag, snapshot in sorted(latest_by_tag(snapshots).items()):
-        print(f"  {tag:<20} {snapshot.time:%Y-%m-%d %H:%M}")
+        size = raw_data_size(env, [s.id for s in snapshots if tag in s.tags])
+        print(f"  {tag:<20} {snapshot.time:%Y-%m-%d %H:%M}  {format_size(size):>10}", flush=True)
 
-    # Size of the deduplicated data referenced by all snapshots up to the end of each day.
-    # Data of snapshots that have been removed already is not included.
+    # Size of the deduplicated data referenced by all snapshots up to the end of each period.
+    # Periods are days for the last week and weeks before that. Data of snapshots that have
+    # been removed already is not included.
     print("Repository size:")
-    days: dict[date, list[str]] = {}
+    first_daily = date.today() - timedelta(days=6)
+    periods: dict[str, list[str]] = {}
     ids: list[str] = []
     for snapshot in snapshots:
         ids.append(snapshot.id)
-        days[snapshot.time.date()] = list(ids)
+        day = snapshot.time.date()
+        if day >= first_daily:
+            label = f"{day}"
+        else:
+            label = f"week of {day - timedelta(days=day.weekday())}"
+        periods[label] = list(ids)
     previous_size = 0
-    for day, day_ids in days.items():
-        result = subprocess.run(
-            ["restic", "stats", "--mode", "raw-data", "--json", *day_ids],
-            env=env,
-            stdout=subprocess.PIPE,
-            text=True,
-            check=True,
-        )
-        size = Stats.model_validate_json(result.stdout).total_size
+    for label, period_ids in periods.items():
+        size = raw_data_size(env, period_ids)
         growth = format_size(size - previous_size)
-        print(f"  {day}  {format_size(size):>10}  (+{growth})", flush=True)
+        print(f"  {label:<20} {format_size(size):>10}  (+{growth})", flush=True)
         previous_size = size
 
 
@@ -130,6 +133,17 @@ def latest_by_tag(snapshots: list[Snapshot]) -> dict[str, Snapshot]:
         for tag in snapshot.tags:
             latest[tag] = snapshot
     return latest
+
+
+def raw_data_size(env: dict[str, str], snapshot_ids: list[str]) -> int:
+    result = subprocess.run(
+        ["restic", "stats", "--mode", "raw-data", "--json", *snapshot_ids],
+        env=env,
+        stdout=subprocess.PIPE,
+        text=True,
+        check=True,
+    )
+    return Stats.model_validate_json(result.stdout).total_size
 
 
 def format_size(size: int) -> str:
