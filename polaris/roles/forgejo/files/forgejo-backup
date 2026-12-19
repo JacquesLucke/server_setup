@@ -8,10 +8,11 @@ keep=2
 
 name="forgejo-backup-$(date +%F).zip"
 # The backup directory is mounted to /backup. Logs and search indexes don't need a backup.
-# The dump is renamed when it's complete, so that a failed dump isn't backed up.
-docker exec forgejo forgejo dump --file "/backup/$name.partial" --type zip \
+# The dump is renamed when it's complete, so that a failed dump isn't backed up. The marker is a
+# prefix, because forgejo always appends the extension of the dump type to the file name.
+docker exec forgejo forgejo dump --file "/backup/partial-$name" --type zip \
     --skip-log --skip-index --quiet
-mv "$backup_dir/$name.partial" "$backup_dir/$name"
+mv "$backup_dir/partial-$name" "$backup_dir/$name"
 
 # The file names contain the date, so the oldest backups come first.
 ls "$backup_dir"/forgejo-backup-*.zip | head --lines -"$keep" | xargs --no-run-if-empty rm --
