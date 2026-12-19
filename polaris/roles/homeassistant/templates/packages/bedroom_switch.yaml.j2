@@ -48,3 +48,63 @@ automation:
             data:
               option: Night
     mode: single
+
+  - id: "6829131487"
+    alias: Bed > Corridor Strip > Toggle Brightness
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_bedroom_switch }}"
+        type: action
+        subtype: "brightness_move_up"
+    actions:
+      - if:
+          - condition: state
+            entity_id: "{{ homeassistant_entity_corridor_led_strip }}"
+            state: "on"
+          - condition: state
+            entity_id: "{{ homeassistant_entity_corridor_led_strip_preset }}"
+            state: Normal
+        then:
+          - action: select.select_option
+            target:
+              entity_id: "{{ homeassistant_entity_corridor_led_strip_preset }}"
+            data:
+              option: Cosy
+        else:
+          - action: select.select_option
+            target:
+              entity_id: "{{ homeassistant_entity_corridor_led_strip_preset }}"
+            data:
+              option: Normal
+    mode: single
+
+  - id: "5918858209"
+    alias: Bed > Bedroom Strip > Toggle Brightness
+    triggers:
+      - trigger: device
+        domain: mqtt
+        device_id: "{{ homeassistant_device_bedroom_switch }}"
+        type: action
+        subtype: "brightness_move_down"
+    actions:
+      - if:
+          - condition: state
+            entity_id: "{{ homeassistant_entity_bedroom_led_strip }}"
+            state: "on"
+          - condition: state
+            entity_id: "{{ homeassistant_entity_bedroom_led_strip_preset }}"
+            state: Day
+        then:
+          - action: select.select_option
+            target:
+              entity_id: "{{ homeassistant_entity_bedroom_led_strip_preset }}"
+            data:
+              option: Night
+        else:
+          - action: select.select_option
+            target:
+              entity_id: "{{ homeassistant_entity_bedroom_led_strip_preset }}"
+            data:
+              option: Day
+    mode: single
