@@ -16,7 +16,7 @@ services:
 
   plausible_events_db:
     container_name: plausible-events-db
-    image: clickhouse/clickhouse-server:26.11.15.10-alpine@sha256:a46d49a26bb26c83b3f5e69c8bdf00e07120fc694572f9ff63ae9b0ac7a21268
+    image: clickhouse/clickhouse-server:26.11.21.36-alpine@sha256:1e9a313826d1b1b10ee3dd9df93b5b30b1be81064e3b7b2549deef47d0b44d9b
     volumes:
       - /srv/plausible/event-data:/var/lib/clickhouse
       - /srv/plausible/event-logs:/var/log/clickhouse-server
