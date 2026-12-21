@@ -86,6 +86,7 @@ homeassistant_entity_corridor_led_strip: light.wled_corridor
 homeassistant_entity_corridor_led_strip_preset: select.wled_corridor_preset
 homeassistant_entity_bedroom_led_strip: light.bedroom_bedroom_wled_strip
 homeassistant_entity_bedroom_led_strip_preset: select.bedroom_bedroom_wled_strip_preset
+homeassistant_entity_corridor_motion: binary_sensor.0x982ac3fffe7e6fa1_occupancy
 
 # Cockpit's default port, which is set by its systemd socket.
 cockpit_port: 9090

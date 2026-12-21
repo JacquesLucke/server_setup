@@ -1,0 +1,47 @@
+automation:
+  - id: "6740281515"
+    alias: Corridor > Motion > On
+    triggers:
+      - trigger: state
+        entity_id: "{{ homeassistant_entity_corridor_motion }}"
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: "{{ homeassistant_entity_corridor_led_strip }}"
+        state: "off"
+    actions:
+      - if:
+          - condition: or
+            conditions:
+              - condition: sun
+                after: sunset
+                after_offset: "-00:30:00"
+              - condition: sun
+                before: sunrise
+                before_offset: "00:30:00"
+        then:
+          - action: select.select_option
+            target:
+              entity_id: "{{ homeassistant_entity_corridor_led_strip_preset }}"
+            data:
+              option: Cosy
+        else:
+          - action: select.select_option
+            target:
+              entity_id: "{{ homeassistant_entity_corridor_led_strip_preset }}"
+            data:
+              option: Normal
+    mode: single
+
+  - id: "2108014517"
+    alias: Corridor > Motion > Off
+    triggers:
+      - trigger: state
+        entity_id: "{{ homeassistant_entity_corridor_motion }}"
+        not_to: "on"
+        for: "00:01:00"
+    actions:
+      - action: light.turn_off
+        target:
+          entity_id: "{{ homeassistant_entity_corridor_led_strip }}"
+    mode: single
