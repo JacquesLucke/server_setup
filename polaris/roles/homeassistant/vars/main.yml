@@ -7,5 +7,6 @@ homeassistant_packages:
   - corridor_buttons.yaml
   - corridor_motion.yaml
   - kitchen_buttons.yaml
+  - kitchen_motion.yaml
   - ledfx.yaml
   - living_room_buttons.yaml

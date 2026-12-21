@@ -1,0 +1,25 @@
+automation:
+  - id: "1315193829"
+    alias: Kitchen > Motion > On
+    triggers:
+      - trigger: state
+        entity_id: "{{ homeassistant_entity_kitchen_motion }}"
+        to: "on"
+    actions:
+      - action: light.turn_on
+        target:
+          device_id: "{{ homeassistant_device_kitchen_led_strip }}"
+    mode: single
+
+  - id: "9937589178"
+    alias: Kitchen > Motion > Off
+    triggers:
+      - trigger: state
+        entity_id: "{{ homeassistant_entity_kitchen_motion }}"
+        not_to: "on"
+        for: "00:01:00"
+    actions:
+      - action: light.turn_off
+        target:
+          device_id: "{{ homeassistant_device_kitchen_led_strip }}"
+    mode: single
