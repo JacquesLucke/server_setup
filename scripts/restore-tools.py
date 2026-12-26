@@ -7,6 +7,7 @@
 import getpass
 import os
 import subprocess
+import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path, PurePosixPath
 from typing import Annotated
@@ -183,10 +184,16 @@ def read_vault(path: Path, password: str) -> object:
     result = subprocess.run(
         ["ansible-vault", "view", "--vault-password-file", "/dev/stdin", path],
         input=password,
-        stdout=subprocess.PIPE,
+        capture_output=True,
         text=True,
-        check=True,
+        check=False,
     )
+    if result.returncode != 0:
+        if "Decryption failed" in result.stderr:
+            print("Wrong vault password.", file=sys.stderr)
+        else:
+            print(result.stderr, file=sys.stderr)
+        raise typer.Exit(1)
     return yaml.safe_load(result.stdout)
 
 
