@@ -122,6 +122,8 @@ To check the backups or test a restore, the latest snapshot of each tag can be i
 ```sh
 uv run scripts/restore-tools.py status
 uv run scripts/restore-tools.py restore <target-dir>
+# Only a single folder of one tag, relative to the backed up directory.
+uv run scripts/restore-tools.py restore <target-dir> --tag <tag> --subfolder <path>
 ```
 
 ### Snapraid

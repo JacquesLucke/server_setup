@@ -2,12 +2,14 @@
 # Use as:
 #   uv run scripts/restore-tools.py status
 #   uv run scripts/restore-tools.py restore <target-dir>
+#   uv run scripts/restore-tools.py restore <target-dir> --tag <tag> --subfolder <path>
 
 import getpass
 import os
 import subprocess
 from datetime import date, datetime, timedelta
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from typing import Annotated
 
 import typer
 import yaml
@@ -83,16 +85,38 @@ def status() -> None:
 
 
 @app.command()
-def restore(target: Path) -> None:
+def restore(
+    target: Path,
+    tag: Annotated[
+        str | None, typer.Option(help="Only restore the latest snapshot of this tag.")
+    ] = None,
+    subfolder: Annotated[
+        str | None,
+        typer.Option(help="Only restore this folder, relative to the backed up directory."),
+    ] = None,
+) -> None:
     """Restore the latest snapshot of each tag into the target directory."""
+    if subfolder is not None and tag is None:
+        raise typer.BadParameter("--subfolder requires --tag")
     env = restic_env()
-    snapshots = load_snapshots(env)
-    for tag, snapshot in sorted(latest_by_tag(snapshots).items()):
-        print(f"Restoring {tag} from {snapshot.time}", flush=True)
+    latest = latest_by_tag(load_snapshots(env))
+    if tag is not None:
+        if tag not in latest:
+            raise typer.BadParameter(f"unknown tag {tag!r}, available: {', '.join(sorted(latest))}")
+        latest = {tag: latest[tag]}
+    for snapshot_tag, snapshot in sorted(latest.items()):
+        print(f"Restoring {snapshot_tag} from {snapshot.time}", flush=True)
         # Restores the content of the backed up directory without its full path.
-        source = f"{snapshot.id}:{snapshot.paths[0]}"
+        source_path = PurePosixPath(snapshot.paths[0])
+        target_dir = target / snapshot_tag
+        if subfolder is not None:
+            # The subfolder keeps its relative path below the tag directory.
+            relative = PurePosixPath(subfolder.strip("/"))
+            source_path /= relative
+            target_dir /= relative
+        source = f"{snapshot.id}:{source_path}"
         subprocess.run(
-            ["restic", "restore", source, "--target", target / tag, "--verify"],
+            ["restic", "restore", source, "--target", target_dir, "--verify"],
             env=env,
             check=True,
         )

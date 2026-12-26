@@ -34,5 +34,5 @@ backup-status:
     uv run ./scripts/restore-tools.py status
 
 # Restore the backup.
-restore:
-    uv run ./scripts/restore-tools.py restore ./restore
+restore *args:
+    uv run ./scripts/restore-tools.py restore ./restore {{args}}
