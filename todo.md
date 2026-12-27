@@ -1,4 +1,4 @@
-* Backup: zigbee2mqtt, Seerr
+* Backup: zigbee2mqtt
 * Prune backup workflow
 * Vaultwarden
 * Occasionally send reminder email to install updates.

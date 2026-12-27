@@ -114,6 +114,7 @@ ente_backup_time: 03:03:00
 paperless_backup_time: 03:15:00
 forgejo_backup_time: 03:20:00
 jellyfin_backup_time: 03:30:00
+seerr_backup_time: 03:35:00
 snapraid_sync_time: 03:40:00
 backup_time: 04:30:00
 
@@ -125,6 +126,7 @@ backup_archives:
   - { name: homeassistant, pattern: /mnt/storage/app_backup/homeassistant/*.tar }
   - { name: jellyfin, pattern: /mnt/storage/app_backup/jellyfin/jellyfin-backup-*.zip }
   - { name: paperless, pattern: /mnt/storage/app_backup/paperless/paperless-backup-*.zip }
+  - { name: seerr, pattern: /mnt/storage/app_backup/seerr/seerr-backup-*.tar.gz }
 
 # Folders that are backed up to sirius directly.
 backup_folders:
