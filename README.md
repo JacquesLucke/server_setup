@@ -106,10 +106,13 @@ docker exec forgejo forgejo admin user generate-access-token --username bot --to
 
 ### Restic
 
-The restic repository on sirius has to be initialized once before polaris can back up to it.
+Polaris backs up to sirius and to a bucket in Hetzner Object Storage. To configure the bucket, create temporary S3 credentials in its project in the Hetzner Console, run `just backup-bucket` and delete them again.
+
+The restic repositories have to be initialized once before polaris can back up to them.
 
 ```sh
 sudo restic-sirius init
+sudo restic-hetzner init
 # Test the backup.
 sudo systemctl start backup.service
 sudo restic-sirius snapshots
@@ -125,6 +128,8 @@ uv run scripts/restore-tools.py restore <target-dir>
 # Only a single folder of one tag, relative to the backed up directory.
 uv run scripts/restore-tools.py restore <target-dir> --tag <tag> --subfolder <path>
 ```
+
+Both commands use sirius by default. Add `--repo hetzner` to use the bucket instead.
 
 ### Snapraid
 

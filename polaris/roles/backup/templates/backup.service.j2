@@ -1,5 +1,5 @@
 [Unit]
-Description=Back up polaris to sirius
+Description=Back up polaris to sirius and Hetzner
 Wants=network-online.target
 After=network-online.target
 RequiresMountsFor={{ backup_archives | map(attribute='pattern') | map('dirname') | unique | join(' ') }}

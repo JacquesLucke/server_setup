@@ -1,0 +1,8 @@
+#!/bin/bash
+# Runs restic with the repository in Hetzner Object Storage.
+# Use as: sudo restic-hetzner <args>
+set -euo pipefail
+set -a
+source /etc/restic/hetzner.env
+set +a
+exec restic "$@"

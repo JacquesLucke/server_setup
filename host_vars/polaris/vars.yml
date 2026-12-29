@@ -118,8 +118,9 @@ seerr_backup_time: 03:35:00
 snapraid_sync_time: 03:40:00
 backup_time: 04:30:00
 
-# The newest backup matching each pattern is extracted and backed up to sirius. Audiobookshelf
-# and Home Assistant create their backups on a schedule that is configured in their UIs.
+# The newest backup matching each pattern is extracted and backed up to sirius and Hetzner.
+# Audiobookshelf and Home Assistant create their backups on a schedule that is configured in
+# their UIs.
 backup_archives:
   - { name: audiobookshelf, pattern: /mnt/storage/app_backup/audiobookshelf/*.audiobookshelf }
   - { name: forgejo, pattern: /mnt/storage/app_backup/forgejo/forgejo-backup-*.zip }
@@ -128,7 +129,7 @@ backup_archives:
   - { name: paperless, pattern: /mnt/storage/app_backup/paperless/paperless-backup-*.zip }
   - { name: seerr, pattern: /mnt/storage/app_backup/seerr/seerr-backup-*.tar.gz }
 
-# Folders that are backed up to sirius directly.
+# Folders that are backed up to sirius and Hetzner directly.
 backup_folders:
   - { name: data, path: /mnt/storage/data }
 
@@ -137,6 +138,18 @@ backup_staging_dir: /var/lib/backup-staging
 
 # Restic repository on sirius' rest-server.
 backup_repository: rest:http://sirius:8000/polaris/main
+
+# Bucket in Hetzner Object Storage that contains another restic repository. It was created in the
+# Hetzner Console with object lock enabled and is configured by polaris/backup-bucket.yml.
+backup_hetzner_bucket: jlucke-polaris-backup
+backup_hetzner_region: hel1
+backup_hetzner_endpoint: https://hel1.your-objectstorage.com
+backup_hetzner_repository: s3:https://hel1.your-objectstorage.com/jlucke-polaris-backup
+
+# Access key that can add data to the bucket but not delete it. It's in the restricted-keys project,
+# which must not contain any buckets, because keys have full access to all buckets in their project.
+backup_hetzner_keys_project: "17318587"
+backup_hetzner_access_key: NR2O4L5H197L5Y70QZT8
 
 # Name shown to people connecting via bluetooth.
 bluetooth_speaker_name: Wohnzimmer Teufel

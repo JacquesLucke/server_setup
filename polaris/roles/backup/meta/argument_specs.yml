@@ -1,7 +1,7 @@
 # Ansible checks the variables against these specs before running the role.
 argument_specs:
   main:
-    short_description: Back up polaris to the restic rest-server on sirius.
+    short_description: Back up polaris to the restic rest-server on sirius and to Hetzner Object Storage.
     options:
       backup_time:
         type: str
@@ -42,14 +42,36 @@ argument_specs:
       backup_repository:
         type: str
         required: true
-        description: Restic repository URL.
+        description: Restic repository URL on sirius.
       vault_restic_sirius_password:
         type: str
         required: true
         no_log: true
-        description: Encryption password of the restic repository.
+        description: Encryption password of the restic repository on sirius.
       vault_sirius_rest_server_polaris_login:
         type: str
         required: true
         no_log: true
         description: Password that polaris uses to log into the rest-server on sirius.
+      backup_hetzner_repository:
+        type: str
+        required: true
+        description: Restic repository URL in Hetzner Object Storage.
+      backup_hetzner_region:
+        type: str
+        required: true
+        description: Location of the bucket.
+      backup_hetzner_access_key:
+        type: str
+        required: true
+        description: Access key that polaris uses for the bucket.
+      vault_backup_hetzner_secret_key:
+        type: str
+        required: true
+        no_log: true
+        description: Secret key that belongs to the access key.
+      vault_restic_hetzner_password:
+        type: str
+        required: true
+        no_log: true
+        description: Encryption password of the restic repository in Hetzner Object Storage.

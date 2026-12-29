@@ -35,6 +35,23 @@
     group: root
     mode: "0755"
 
+- name: Copy restic environment for Hetzner
+  ansible.builtin.template:
+    src: hetzner.env.j2
+    dest: /etc/restic/hetzner.env
+    owner: root
+    group: root
+    # Contains the passwords.
+    mode: "0600"
+
+- name: Install restic wrapper for Hetzner
+  ansible.builtin.template:
+    src: restic-hetzner.j2
+    dest: /usr/local/bin/restic-hetzner
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Create backup config directory
   ansible.builtin.file:
     path: /etc/backup

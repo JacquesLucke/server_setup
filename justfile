@@ -9,6 +9,10 @@ deploy +hosts:
 # Deploy all hosts.
 deploy-all: (deploy "polaris" "sirius" "vega")
 
+# Configure the bucket for the backups of polaris.
+backup-bucket:
+    uv run ansible-playbook polaris/backup-bucket.yml --ask-vault-pass
+
 # Edit a host's vault, or the shared one: `just vault polaris`, `just vault all`.
 vault host:
     uv run ansible-vault edit {{ if host == "all" { "group_vars" } else { "host_vars" } }}/{{ host }}/vault.yml
@@ -30,8 +34,8 @@ trailers:
     uv run ./scripts/trailer-tools.py add --languages=de smb://polaris/storage/media/Movies
 
 # Check the backup.
-backup-status:
-    uv run ./scripts/restore-tools.py status
+backup-status *args:
+    uv run ./scripts/restore-tools.py status {{args}}
 
 # Restore the backup.
 restore *args:

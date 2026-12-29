@@ -18,6 +18,8 @@ vault_schema:
     - vault_paperless_secret_key
     - vault_scanner_sftp_password
     - vault_restic_sirius_password
+    - vault_restic_hetzner_password
+    - vault_backup_hetzner_secret_key
     - vault_litellm_master_key
     - vault_litellm_models
   dependentRequired:
@@ -92,6 +94,15 @@ vault_schema:
       description: >
         Encryption password of the restic repository on sirius. Without it, the backups can't be
         restored, so keep a copy somewhere else.
+    vault_restic_hetzner_password:
+      type: string
+      description: >
+        Encryption password of the restic repository in Hetzner Object Storage. Without it, the
+        backups can't be restored, so keep a copy somewhere else. Generate it with
+        python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+    vault_backup_hetzner_secret_key:
+      type: string
+      description: Secret key that belongs to backup_hetzner_access_key.
     vault_litellm_master_key:
       type: string
       pattern: "^sk-"

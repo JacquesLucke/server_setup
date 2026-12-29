@@ -1,0 +1,42 @@
+# Configures the bucket in Hetzner Object Storage that polaris backs up to. Only needs to run again
+# after changing something here.
+- name: Set up the backup bucket
+  hosts: polaris
+  gather_facts: false
+  # These credentials can delete all backups, so they are not stored anywhere.
+  vars_prompt:
+    - name: admin_access_key
+      prompt: Access key in the project of the bucket
+      private: false
+    - name: admin_secret_key
+      prompt: Secret key
+  vars:
+    bucket_arn: "arn:aws:s3:::{{ backup_hetzner_bucket }}"
+    polaris_arn: "arn:aws:iam:::user/p{{ backup_hetzner_keys_project }}:{{ backup_hetzner_access_key }}"
+  tasks:
+    - name: Configure the bucket
+      amazon.aws.s3_bucket:
+        name: "{{ backup_hetzner_bucket }}"
+        endpoint_url: "{{ backup_hetzner_endpoint }}"
+        region: "{{ backup_hetzner_region }}"
+        # Hetzner's S3 implementation.
+        ceph: true
+        access_key: "{{ admin_access_key }}"
+        secret_key: "{{ admin_secret_key }}"
+        # Keeps the old data when a file is overwritten or deleted.
+        versioning: true
+        # The access key belongs to another project, so it can only do what is allowed here.
+        policy:
+          Version: "2012-10-17"
+          Statement:
+            - Sid: AddAndRead
+              Effect: Allow
+              Principal: { AWS: ["{{ polaris_arn }}"] }
+              Action: ["s3:ListBucket", "s3:GetObject", "s3:GetObjectVersion", "s3:PutObject"]
+              Resource: ["{{ bucket_arn }}", "{{ bucket_arn }}/*"]
+            - Sid: RemoveResticLocks
+              Effect: Allow
+              Principal: { AWS: ["{{ polaris_arn }}"] }
+              Action: ["s3:DeleteObject"]
+              Resource: ["{{ bucket_arn }}/locks/*"]
+      delegate_to: localhost

@@ -1,14 +1,16 @@
-# Inspects and restores the restic repository on sirius.
+# Inspects and restores the restic repositories on sirius and in Hetzner Object Storage.
 # Use as:
 #   uv run scripts/restore-tools.py status
 #   uv run scripts/restore-tools.py restore <target-dir>
 #   uv run scripts/restore-tools.py restore <target-dir> --tag <tag> --subfolder <path>
+# Add --repo hetzner to use Hetzner instead of sirius.
 
 import getpass
 import os
 import subprocess
 import sys
 from datetime import date, datetime, timedelta
+from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from typing import Annotated
 
@@ -26,10 +28,15 @@ class Model(BaseModel):
 
 class PolarisVars(Model):
     backup_repository: str
+    backup_hetzner_repository: str
+    backup_hetzner_region: str
+    backup_hetzner_access_key: str
 
 
 class PolarisVault(Model):
     vault_restic_sirius_password: str
+    vault_restic_hetzner_password: str
+    vault_backup_hetzner_secret_key: str
 
 
 class SharedVault(Model):
@@ -47,13 +54,20 @@ class Stats(Model):
     total_size: int
 
 
+class Repo(StrEnum):
+    SIRIUS = "sirius"
+    HETZNER = "hetzner"
+
+
+RepoOption = Annotated[Repo, typer.Option(help="The repository to use.")]
+
 app = typer.Typer(no_args_is_help=True)
 
 
 @app.command()
-def status() -> None:
+def status(repo: RepoOption = Repo.SIRIUS) -> None:
     """Show the latest snapshot and size of each tag, and how the repository grew."""
-    env = restic_env()
+    env = restic_env(repo)
     snapshots = load_snapshots(env)
     # The size is the deduplicated data referenced by all snapshots of a tag. Data shared
     # between tags is counted for each of them.
@@ -95,11 +109,12 @@ def restore(
         str | None,
         typer.Option(help="Only restore this folder, relative to the backed up directory."),
     ] = None,
+    repo: RepoOption = Repo.SIRIUS,
 ) -> None:
     """Restore the latest snapshot of each tag into the target directory."""
     if subfolder is not None and tag is None:
         raise typer.BadParameter("--subfolder requires --tag")
-    env = restic_env()
+    env = restic_env(repo)
     latest = latest_by_tag(load_snapshots(env))
     if tag is not None:
         if tag not in latest:
@@ -117,13 +132,13 @@ def restore(
             target_dir /= relative
         source = f"{snapshot.id}:{source_path}"
         subprocess.run(
-            ["restic", "restore", source, "--target", target_dir, "--verify"],
+            ["restic", "--no-lock", "restore", source, "--target", target_dir, "--verify"],
             env=env,
             check=True,
         )
 
 
-def restic_env() -> dict[str, str]:
+def restic_env(repo: Repo) -> dict[str, str]:
     password = getpass.getpass("Vault password: ")
     polaris_vars = PolarisVars.model_validate(
         yaml.safe_load((REPO_DIR / "host_vars/polaris/vars.yml").read_text())
@@ -131,21 +146,36 @@ def restic_env() -> dict[str, str]:
     polaris_vault = PolarisVault.model_validate(
         read_vault(REPO_DIR / "host_vars/polaris/vault.yml", password)
     )
-    shared_vault = SharedVault.model_validate(
-        read_vault(REPO_DIR / "group_vars/all/vault.yml", password)
-    )
-    return dict(os.environ) | {
-        "RESTIC_REPOSITORY": polaris_vars.backup_repository,
-        "RESTIC_REST_USERNAME": "polaris",
-        "RESTIC_REST_PASSWORD": shared_vault.vault_sirius_rest_server_polaris_login,
-        "RESTIC_PASSWORD": polaris_vault.vault_restic_sirius_password,
-    }
+    match repo:
+        case Repo.SIRIUS:
+            shared_vault = SharedVault.model_validate(
+                read_vault(REPO_DIR / "group_vars/all/vault.yml", password)
+            )
+            return dict(os.environ) | {
+                "RESTIC_REPOSITORY": polaris_vars.backup_repository,
+                "RESTIC_REST_USERNAME": "polaris",
+                "RESTIC_REST_PASSWORD": shared_vault.vault_sirius_rest_server_polaris_login,
+                "RESTIC_PASSWORD": polaris_vault.vault_restic_sirius_password,
+            }
+        case Repo.HETZNER:
+            return dict(os.environ) | {
+                "RESTIC_REPOSITORY": polaris_vars.backup_hetzner_repository,
+                "RESTIC_PASSWORD": polaris_vault.vault_restic_hetzner_password,
+                "AWS_DEFAULT_REGION": polaris_vars.backup_hetzner_region,
+                "AWS_ACCESS_KEY_ID": polaris_vars.backup_hetzner_access_key,
+                "AWS_SECRET_ACCESS_KEY": polaris_vault.vault_backup_hetzner_secret_key,
+            }
 
 
+# Restic runs without locks, because this only reads.
 def load_snapshots(env: dict[str, str]) -> list[Snapshot]:
     # Sorted by time, oldest first.
     result = subprocess.run(
-        ["restic", "snapshots", "--json"], env=env, stdout=subprocess.PIPE, text=True, check=True
+        ["restic", "--no-lock", "snapshots", "--json"],
+        env=env,
+        stdout=subprocess.PIPE,
+        text=True,
+        check=True,
     )
     snapshots = TypeAdapter(list[Snapshot]).validate_json(result.stdout)
     return sorted(snapshots, key=lambda s: s.time)
@@ -162,7 +192,7 @@ def latest_by_tag(snapshots: list[Snapshot]) -> dict[str, Snapshot]:
 
 def raw_data_size(env: dict[str, str], snapshot_ids: list[str]) -> int:
     result = subprocess.run(
-        ["restic", "stats", "--mode", "raw-data", "--json", *snapshot_ids],
+        ["restic", "--no-lock", "stats", "--mode", "raw-data", "--json", *snapshot_ids],
         env=env,
         stdout=subprocess.PIPE,
         text=True,

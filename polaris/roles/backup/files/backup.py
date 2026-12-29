@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # Extracts the newest backup of each app into a staging directory and backs it up
-# to sirius with restic. Extracting lets restic deduplicate between the backups.
+# to sirius and Hetzner with restic. Extracting lets restic deduplicate between the backups.
 # Folders that contain plain files are backed up directly without staging.
 # Each app gets its own snapshot, tagged with its name, so that a problem with one
 # app doesn't block the others and the snapshots can be kept for different times.
@@ -24,6 +24,9 @@ CONFIG_PATH = Path("/etc/backup/config.json")
 
 # Fail when an app stopped creating backups.
 MAX_AGE_DAYS = 2
+
+# Wrappers that run restic with the respective repository.
+RESTIC_COMMANDS = ["restic-sirius", "restic-hetzner"]
 
 
 class Model(BaseModel):
@@ -115,9 +118,15 @@ def back_up_folder(folder: Folder) -> None:
 
 
 def run_restic_backup(name: str, path: Path) -> None:
-    result = subprocess.run(["restic-sirius", "backup", "--tag", name, path], check=False)
-    if result.returncode != 0:
-        raise BackupError(f"restic failed for {name} with exit code {result.returncode}")
+    # Always try all repositories, so that a problem with one doesn't affect the others.
+    failed: list[str] = []
+    for command in RESTIC_COMMANDS:
+        print(f"Running {command} for {name}", flush=True)
+        result = subprocess.run([command, "backup", "--tag", name, path], check=False)
+        if result.returncode != 0:
+            failed.append(f"{command} (exit code {result.returncode})")
+    if failed:
+        raise BackupError(", ".join(failed))
 
 
 def find_newest(archive: Archive) -> Path:
