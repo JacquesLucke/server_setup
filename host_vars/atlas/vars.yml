@@ -3,5 +3,11 @@ ansible_become_password: "{{ vault_become_password }}"
 landing_port: 80
 iperf3_port: 5201
 
+# Distributes the compile jobs to the build servers.
+icecream_scheduler_host: polaris
+icecream_cache_limit_mb: 5000
+# Limit for all compile jobs together. Atlas has 64 GB.
+icecream_memory_max: 48G
+
 # Services linked from the landing page.
 landing_services: []

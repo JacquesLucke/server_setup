@@ -11,4 +11,5 @@
     - docker
     - tailscale
     - iperf3
+    - icecream
     - landing

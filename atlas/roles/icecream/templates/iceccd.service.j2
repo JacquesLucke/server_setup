@@ -1,0 +1,29 @@
+[Unit]
+Description=Icecream daemon that compiles jobs from other machines
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+# Icecream has no authentication and runs compilers sent by clients, so it must only be reachable
+# over tailscale. This fails until the interface has an address, in which case systemd tries again.
+# The scheduler has to be given explicitly, because discovering it doesn't work over tailscale.
+# The cache contains the compilers sent by clients. The default limit is too small for a few of them.
+ExecStart=/usr/sbin/iceccd --interface tailscale0 --scheduler-host {{ icecream_scheduler_host }} --user-uid icecc --env-basedir /var/cache/icecc --cache-limit {{ icecream_cache_limit_mb }} --nice 5
+Restart=on-failure
+RestartSec=10
+# Avoid that compile jobs use up the memory of the entire system. When the limit is reached, only a
+# job is killed and the daemon keeps running.
+MemoryMax={{ icecream_memory_max }}
+MemorySwapMax=0
+OOMPolicy=continue
+# The daemon switches to the icecc user itself. It has to start as root to be able to isolate each
+# job in a chroot.
+ProtectSystem=strict
+ReadWritePaths=/var/cache/icecc
+RuntimeDirectory=icecc
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
