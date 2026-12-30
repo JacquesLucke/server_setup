@@ -1,0 +1,19 @@
+[Unit]
+Description=Icecream scheduler that distributes compile jobs to build servers
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+# Icecream has no authentication, so it must only be reachable over tailscale. This fails until
+# the interface has an address, in which case systemd tries again.
+ExecStart=/usr/sbin/icecc-scheduler --interface tailscale0 --port {{ icecream_scheduler_port }}
+Restart=on-failure
+RestartSec=10
+DynamicUser=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

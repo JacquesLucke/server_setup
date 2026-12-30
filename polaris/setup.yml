@@ -30,6 +30,7 @@
     - bluetooth_speaker
     - ledfx
     - iperf3
+    - icecream_scheduler
     - samba
     - beszel
     - landing
