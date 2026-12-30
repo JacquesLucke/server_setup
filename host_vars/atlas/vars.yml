@@ -1,1 +1,7 @@
 ansible_become_password: "{{ vault_become_password }}"
+
+landing_port: 80
+iperf3_port: 5201
+
+# Services linked from the landing page.
+landing_services: []

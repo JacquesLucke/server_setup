@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <meta name="description" content="Links to the services of Atlas">
+    <title>Atlas</title>
+    <style>
+        .unreachable {
+            color: gray;
+            text-decoration: line-through;
+        }
+    </style>
+  </head>
+  <body>
+    <h1>Atlas</h1>
+    <ul>
+      {% for service in landing_services %}
+        <li><a data-port="{{ service.port }}"
+               data-check-path="{{ service.check_path | default('') }}"
+               data-scheme="{{ service.scheme | default('http') }}"
+               href="#">{{ service.name }}</a></li>
+      {% endfor %}
+    </ul>
+    <h3>Speed Test</h3>
+    <code id="iperf3-command">iperf3 -c &lt;host&gt; -p {{ iperf3_port }}</code>
+    <script>
+      // Set the links based on the URL that was used to load this page. This is necessary
+      // because the site is reachable via IP and various tailscale names.
+      for (const a of document.querySelectorAll("a[data-port]")) {
+        a.href = `${a.dataset.scheme}://${location.hostname}:${a.dataset.port}/`;
+      }
+      document.getElementById("iperf3-command").textContent =
+        `iperf3 -c ${location.hostname} -p {{ iperf3_port }}`;
+      // Not everyone has access to all ports. Test access by trying to fetch the page and mark
+      // the link as unreachable if it fails.
+      addEventListener("load", () => {
+        for (const a of document.querySelectorAll("a[data-port]")) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 1000);
+          const checkPath = a.dataset.checkPath;
+          fetch(a.href + checkPath, { mode: checkPath ? "cors" : "no-cors", signal: controller.signal })
+            .catch(() => a.classList.add("unreachable"))
+            .finally(() => clearTimeout(timer));
+        }
+      });
+    </script>
+  </body>
+</html>

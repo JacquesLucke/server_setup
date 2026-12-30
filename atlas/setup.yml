@@ -8,4 +8,7 @@
     - updates
     - tools
     - ssh
+    - docker
     - tailscale
+    - iperf3
+    - landing
