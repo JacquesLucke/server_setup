@@ -7,7 +7,7 @@ deploy +hosts:
     uv run ansible-playbook {{ append("/setup.yml", hosts) }} --ask-vault-pass
 
 # Deploy all hosts.
-deploy-all: (deploy "polaris" "sirius" "vega")
+deploy-all: (deploy "polaris" "sirius" "vega" "atlas")
 
 # Configure the bucket for the backups of polaris.
 backup-bucket:

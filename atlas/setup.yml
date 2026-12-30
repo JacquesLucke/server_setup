@@ -1,0 +1,11 @@
+- name: Set up atlas
+  hosts: atlas
+  become: true
+  pre_tasks:
+    - name: Run the pre-deploy checks
+      ansible.builtin.import_tasks: ../shared/checks.yml
+  roles:
+    - updates
+    - tools
+    - ssh
+    - tailscale

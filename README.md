@@ -32,7 +32,7 @@ just fmt
 
 ## Polaris
 
-* System: Ubuntu Server
+* System: Ubuntu Server (mini computer)
 * Variables: [vars.yml](host_vars/polaris/vars.yml)
 * Vault: [vault.yml](host_vars/polaris/vault.yml) and [vault_schema.yml](host_vars/polaris/vault_schema.yml)
 
@@ -48,6 +48,12 @@ just fmt
 * SSH only works over tailscale. If tailscale breaks, use the console in the Hetzner Cloud web UI.
 * Variables: [vars.yml](host_vars/vega/vars.yml)
 * Vault: [vault.yml](host_vars/vega/vault.yml) and [vault_schema.yml](host_vars/vega/vault_schema.yml)
+
+## Atlas
+
+* System: Ubuntu Server (old tower PC)
+* Variables: [vars.yml](host_vars/atlas/vars.yml)
+* Vault: [vault.yml](host_vars/atlas/vault.yml) and [vault_schema.yml](host_vars/atlas/vault_schema.yml)
 
 ## Initial Setup
 
@@ -67,7 +73,7 @@ Run the following command on the server which triggers a tailscale login.
 This is necessary before being able to connect to the server with tailscale.
 
 ```sh
-# Log-in for polaris and sirius.
+# Log-in for polaris, sirius and atlas.
 sudo tailscale up
 # Log-in for vega.
 sudo tailscale up --advertise-tags=tag:vega

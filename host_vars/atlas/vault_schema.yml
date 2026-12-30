@@ -1,0 +1,11 @@
+# JSON Schema describing the data in vault.yml. The playbook validates the vault against it.
+vault_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  additionalProperties: false
+  required:
+    - vault_become_password
+  properties:
+    vault_become_password:
+      type: string
+      description: The sudo password of the user on the server.
