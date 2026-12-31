@@ -18,5 +18,6 @@
       - tmux
       - tree
       - fatrace
+      - wakeonlan
     state: present
     update_cache: true
