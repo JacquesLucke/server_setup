@@ -1,0 +1,10 @@
+# Used by `just shutdown-atlas`. All other commands still require a password.
+- name: Allow shutting down without a password
+  ansible.builtin.copy:
+    content: |
+      {{ ansible_user }} ALL=(root) NOPASSWD: /usr/bin/systemctl poweroff
+    dest: /etc/sudoers.d/50-poweroff
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s

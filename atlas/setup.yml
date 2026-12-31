@@ -9,6 +9,7 @@
     - tools
     - network
     - ssh
+    - sudo
     - docker
     - tailscale
     - iperf3

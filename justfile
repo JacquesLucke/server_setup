@@ -41,5 +41,10 @@ backup-status *args:
 restore *args:
     uv run ./scripts/restore-tools.py restore ./restore {{args}}
 
+# Wake up atlas via polaris, which is on the same network.
 wake-atlas:
     ssh polaris wakeonlan 04:D9:F5:F4:1A:87
+
+# Shut down atlas.
+shutdown-atlas:
+    ssh -t atlas sudo systemctl poweroff
