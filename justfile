@@ -40,3 +40,6 @@ backup-status *args:
 # Restore the backup.
 restore *args:
     uv run ./scripts/restore-tools.py restore ./restore {{args}}
+
+wake-atlas:
+    ssh polaris wakeonlan 04:D9:F5:F4:1A:87
