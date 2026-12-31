@@ -9,3 +9,8 @@ vault_schema:
     vault_become_password:
       type: string
       description: The sudo password of the user on the server.
+    vault_beszel_agent_key:
+      type: string
+      description: >
+        Public key of the Beszel hub, which it uses to connect to the agent. Get it by adding the
+        system in the Beszel hub.

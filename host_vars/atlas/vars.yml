@@ -1,5 +1,8 @@
 ansible_become_password: "{{ vault_become_password }}"
 
+# The Beszel hub on polaris connects to the agent.
+beszel_agent_port: 45876
+
 landing_port: 80
 iperf3_port: 5201
 
