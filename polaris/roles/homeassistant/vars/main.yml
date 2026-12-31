@@ -10,3 +10,4 @@ homeassistant_packages:
   - kitchen_motion.yaml
   - ledfx.yaml
   - living_room_buttons.yaml
+  - solar.yaml

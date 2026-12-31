@@ -67,6 +67,9 @@ scanner_sftp_address: 192.168.8.219
 # Sonoff Dongle Plus MG24 with EmberZNet coordinator firmware.
 zigbee2mqtt_adapter: /dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_a8bb117dc375f011b9e4a52f1045c30f-if00-port0
 
+# OpenDTU reads the data of the solar inverter. The address has to be fixed in the router.
+opendtu_address: 192.168.8.221
+
 # Home Assistant uses the host network, so this can't be remapped.
 homeassistant_port: 8123
 

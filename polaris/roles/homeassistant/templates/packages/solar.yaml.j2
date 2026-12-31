@@ -1,0 +1,33 @@
+# Polls the data of the solar inverter from OpenDTU's web API, which allows reading without a
+# login. The inverter is powered by the solar panel, so it's not reachable at night.
+rest:
+  - resource: http://{{ opendtu_address }}/api/livedata/status
+    scan_interval: 30
+{% raw %}
+    sensor:
+      - name: Solar Power
+        unique_id: opendtu_power
+        device_class: power
+        state_class: measurement
+        unit_of_measurement: W
+        # OpenDTU may keep reporting the last value when the inverter is off.
+        value_template: >-
+          {{ value_json.total.Power.v if value_json.inverters[0].reachable else 0 }}
+
+      - name: Solar Yield Today
+        unique_id: opendtu_yield_today
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: Wh
+        value_template: "{{ value_json.total.YieldDay.v }}"
+
+      - name: Solar Yield Total
+        unique_id: opendtu_yield_total
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: kWh
+        # OpenDTU reports 0 after a restart until it reaches the inverter. Without this check, Home
+        # Assistant would afterwards count the entire yield again.
+        availability: "{{ value_json.total.YieldTotal.v > 0 }}"
+        value_template: "{{ value_json.total.YieldTotal.v }}"
+{% endraw %}
