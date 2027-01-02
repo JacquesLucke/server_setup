@@ -1,7 +1,7 @@
 services:
   beszel:
     container_name: beszel
-    image: henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
+    image: henrygd/beszel:0.22.0@sha256:656c76dd6673ad5ae6455b1eb467f681145822bcaa9269bf7c6841e6241a9fe4
     environment:
       APP_URL: http://{{ ansible_facts.hostname }}:{{ beszel_port }}
     ports:
@@ -17,7 +17,7 @@ services:
   beszel-agent:
     container_name: beszel-agent
     # Intel variant includes intel_gpu_top for GPU utilisation (i915 driver).
-    image: henrygd/beszel-agent-intel:0.21.2@sha256:4a08d383f2a61cde577f5769e258bb729a6fdd6e5e777bc866f1d3037443c85c
+    image: henrygd/beszel-agent-intel:0.22.0@sha256:97d3324f41c33c2804cd0182e1c474e21f4574c32f41e5533488d97ab4a6bf99
     # Host network so it sees the server's real network traffic.
     network_mode: host
     # intel_gpu_top reads the GPU's performance counters.
